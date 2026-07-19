@@ -1,43 +1,42 @@
-/* Formulario estilo premium para comidas */
+/* ── Formulario de macros ── */
 .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.2rem;
+    gap: 1rem;
 }
 
 .form-group {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
     text-align: left;
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 0.5rem;
+    margin-bottom: .4rem;
     color: var(--text-main);
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: .9rem;
 }
 
 .form-group input,
 .form-group select {
     width: 100%;
-    padding: 0.9rem;
-    border-radius: 14px;
+    padding: .75rem;
+    border-radius: 10px;
     border: 1px solid var(--glass-border);
-    background: rgba(10, 21, 16, 0.7);
+    background: rgba(17, 19, 24, .75);
     color: var(--text-main);
     font-family: inherit;
     box-sizing: border-box;
-    font-size: 1rem;
-    transition: all 0.3s ease;
+    font-size: .95rem;
+    transition: border-color .25s, box-shadow .25s;
 }
 
 .form-group input:focus,
 .form-group select:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 12px var(--primary-glow);
-    background: rgba(10, 21, 16, 0.9);
+    box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 .form-group select option {
@@ -48,239 +47,203 @@
 .btn-submit {
     width: 100%;
     cursor: pointer;
-    margin-top: 1.5rem;
+    margin-top: 1.25rem;
     display: block;
     text-align: center;
     border: none;
 }
 
+/* ── Resultado de calorías ── */
 .result-box {
-    margin-top: 2rem;
-    padding-top: 2rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
     border-top: 1px solid var(--glass-border);
-    animation: fadeIn 0.5s ease-out;
+    animation: fadeIn .4s ease-out;
 }
 
 .calories-highlight {
-    font-size: 2.8rem;
+    font-size: 2.5rem;
     font-weight: 800;
     color: var(--accent-warm);
-    margin: 1rem 0;
-    text-shadow: 0 4px 15px rgba(244, 162, 97, 0.35);
+    margin: .75rem 0;
 }
 
 .macro-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.2rem;
-    margin-top: 1.8rem;
+    gap: 1rem;
+    margin-top: 1.5rem;
 }
 
 .macro-item {
-    background: rgba(20, 41, 31, 0.45);
-    padding: 1.2rem 1rem;
-    border-radius: 16px;
+    background: rgba(24, 27, 34, .5);
+    padding: 1rem .75rem;
+    border-radius: 12px;
     border: 1px solid var(--glass-border);
     display: flex;
     flex-direction: column;
     align-items: center;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.macro-item.macro-protein {
-    border-color: rgba(116, 198, 157, 0.15);
-}
-.macro-item.macro-protein .macro-value {
-    color: var(--protein-color);
-}
-
-.macro-item.macro-fat {
-    border-color: rgba(233, 196, 106, 0.15);
-}
-.macro-item.macro-fat .macro-value {
-    color: var(--carb-color);
-}
-
-.macro-item.macro-carb {
-    border-color: rgba(231, 111, 81, 0.15);
-}
-.macro-item.macro-carb .macro-value {
-    color: var(--fat-color);
+    transition: transform .25s, box-shadow .25s;
 }
 
 .macro-item:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .25);
 }
 
-.macro-item.macro-protein:hover {
-    border-color: var(--protein-color);
-    background: rgba(116, 198, 157, 0.08);
-}
+.macro-item.macro-protein { border-color: rgba(62, 207, 142, .15); }
+.macro-item.macro-protein .macro-value { color: var(--protein-color); }
+.macro-item.macro-protein:hover { border-color: var(--protein-color); }
 
-.macro-item.macro-fat:hover {
-    border-color: var(--accent-gold);
-    background: rgba(233, 196, 106, 0.08);
-}
+.macro-item.macro-fat { border-color: rgba(245, 197, 66, .15); }
+.macro-item.macro-fat .macro-value { color: var(--carb-color); }
+.macro-item.macro-fat:hover { border-color: var(--carb-color); }
 
-.macro-item.macro-carb:hover {
-    border-color: var(--fat-color);
-    background: rgba(231, 111, 81, 0.08);
-}
+.macro-item.macro-carb { border-color: rgba(226, 99, 82, .15); }
+.macro-item.macro-carb .macro-value { color: var(--fat-color); }
+.macro-item.macro-carb:hover { border-color: var(--fat-color); }
 
 .macro-label {
-    font-size: 0.9rem;
+    font-size: .85rem;
     color: var(--text-muted);
-    margin-bottom: 0.5rem;
+    margin-bottom: .3rem;
     font-weight: 500;
 }
 
 .macro-value {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     font-weight: 700;
 }
 
 @media (max-width: 600px) {
-    .form-row {
-        grid-template-columns: 1fr;
-    }
-
-    .macro-grid {
-        grid-template-columns: 1fr;
-        gap: 0.8rem;
-    }
+    .form-row { grid-template-columns: 1fr; }
+    .macro-grid { grid-template-columns: 1fr; gap: .6rem; }
 }
 
-/* Seguimiento Alimenticio Semanal */
-.days-container {
-    width: 100%;
-}
+/* ── Seguimiento semanal ── */
+.days-container { width: 100%; }
 
 .day-tabs {
     display: flex;
     justify-content: center;
-    gap: 0.5rem;
-    margin-top: 1.5rem;
-    margin-bottom: 2rem;
+    gap: .4rem;
+    margin: 1.25rem 0 1.5rem;
     flex-wrap: wrap;
 }
 
 .day-tab-btn {
-    background: rgba(20, 41, 31, 0.5);
+    background: rgba(24, 27, 34, .55);
     border: 1px solid var(--glass-border);
     color: var(--text-muted);
-    padding: 0.7rem 1.2rem;
-    border-radius: 12px;
+    padding: .6rem 1rem;
+    border-radius: 10px;
     cursor: pointer;
     font-weight: 600;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background .25s, color .25s, border-color .25s;
     font-family: inherit;
 }
 
 .day-tab-btn:hover {
-    background: rgba(82, 183, 136, 0.2);
+    background: rgba(62, 207, 142, .15);
     color: var(--text-main);
-    border-color: rgba(82, 183, 136, 0.4);
+    border-color: rgba(62, 207, 142, .3);
 }
 
 .day-tab-btn.active {
     background: var(--primary);
-    color: #0a1510;
+    color: #111318;
     border-color: var(--primary);
-    box-shadow: 0 4px 15px var(--primary-glow);
+    box-shadow: 0 3px 12px var(--primary-glow);
 }
 
+/* ── Tarjeta de día ── */
 .day-tracker-card {
     display: none;
-    background: rgba(20, 41, 31, 0.35);
+    background: rgba(24, 27, 34, .4);
     border: 1px solid var(--glass-border);
-    border-radius: 20px;
-    padding: 2rem;
+    border-radius: 14px;
+    padding: 1.5rem;
     text-align: left;
-    animation: fadeIn 0.4s ease-out;
+    animation: fadeIn .35s ease-out;
 }
 
-.day-tracker-card.active {
-    display: block;
-}
+.day-tracker-card.active { display: block; }
 
 .day-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-bottom: 1px solid var(--glass-border);
-    padding-bottom: 1rem;
-    margin-bottom: 1.5rem;
+    padding-bottom: .75rem;
+    margin-bottom: 1.25rem;
 }
 
 .day-header h3 {
     margin: 0;
-    color: #74c69d;
-    font-size: 1.5rem;
+    color: var(--accent-blue);
+    font-size: 1.3rem;
     font-weight: 700;
 }
 
 .btn-add-meal {
     background: var(--primary);
-    color: #0a1510;
+    color: #111318;
     border: none;
     border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    font-size: 1.6rem;
+    width: 34px;
+    height: 34px;
+    font-size: 1.4rem;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    transition: background .2s, transform .2s;
     line-height: 1;
     font-weight: 700;
 }
 
 .btn-add-meal:hover {
-    background: #74c69d;
+    background: #5adba5;
     transform: scale(1.1);
-    box-shadow: 0 4px 12px var(--primary-glow);
 }
 
+/* ── Lista de comidas ── */
 .meals-list {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    margin-bottom: 1.8rem;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
 }
 
 .meal-row {
     display: flex;
-    flex-direction: row;
     align-items: center;
-    gap: 0.8rem;
-    background: rgba(10, 21, 16, 0.5);
-    padding: 1rem;
-    border-radius: 14px;
+    gap: .6rem;
+    background: rgba(17, 19, 24, .55);
+    padding: .75rem;
+    border-radius: 10px;
     border: 1px solid var(--glass-border);
-    transition: all 0.3s ease;
+    transition: border-color .25s;
     flex-wrap: nowrap;
     overflow-x: auto;
 }
 
 .meal-row:hover {
-    border-color: rgba(82, 183, 136, 0.2);
-    background: rgba(10, 21, 16, 0.75);
+    border-color: rgba(62, 207, 142, .18);
 }
 
 .meal-name {
     flex: 2;
-    min-width: 160px;
-    padding: 0.7rem;
+    min-width: 140px;
+    padding: .6rem;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    background: #0a1510;
+    border: 1px solid var(--glass-border);
+    background: var(--bg-dark);
     color: var(--text-main);
     box-sizing: border-box;
     font-family: inherit;
-    font-size: 0.95rem;
-    transition: border-color 0.2s;
+    font-size: .9rem;
+    transition: border-color .2s;
 }
 
 .meal-name:focus {
@@ -290,7 +253,7 @@
 
 .meal-macros-inputs {
     display: flex;
-    gap: 0.6rem;
+    gap: .5rem;
     align-items: center;
     flex-wrap: nowrap;
     flex: 3;
@@ -299,21 +262,21 @@
 .meal-macros-inputs input {
     min-width: 6ch;
     width: auto;
-    padding: 0.6rem 0.4rem;
+    padding: .5rem .35rem;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    background: #0a1510;
+    border: 1px solid var(--glass-border);
+    background: var(--bg-dark);
     color: var(--text-main);
     text-align: center;
     font-family: inherit;
-    font-size: 0.95rem;
-    transition: all 0.2s ease;
+    font-size: .9rem;
+    transition: border-color .2s;
 }
 
 .meal-macros-inputs input:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 8px var(--primary-glow);
+    box-shadow: 0 0 0 2px var(--primary-glow);
 }
 
 .meal-macros-inputs input[type=number]::-webkit-inner-spin-button,
@@ -324,33 +287,32 @@
 
 .btn-del-meal {
     background: transparent;
-    color: #e76f51;
+    color: var(--fat-color);
     border: none;
     cursor: pointer;
-    font-size: 1.6rem;
-    padding: 0 0.5rem;
-    transition: all 0.2s;
+    font-size: 1.4rem;
+    padding: 0 .4rem;
+    transition: color .2s, transform .2s;
 }
 
 .btn-del-meal:hover {
     color: #ef4444;
-    transform: scale(1.2);
+    transform: scale(1.15);
 }
 
+/* ── Totales diarios ── */
 .day-totals {
-    background: rgba(82, 183, 136, 0.06);
-    padding: 1.2rem;
-    border-radius: 14px;
-    border: 1px solid rgba(82, 183, 136, 0.2);
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    background: rgba(62, 207, 142, .05);
+    padding: 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(62, 207, 142, .15);
 }
 
 .day-totals h4 {
-    margin: 0 0 1rem 0;
-    font-size: 1rem;
+    margin: 0 0 .75rem;
+    font-size: .9rem;
     color: var(--text-muted);
     font-weight: 600;
-    letter-spacing: 0.5px;
 }
 
 .macro-totals {
@@ -364,17 +326,17 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.3rem;
+    gap: .2rem;
 }
 
 .macro-totals small {
-    font-size: 0.8rem;
+    font-size: .75rem;
     color: var(--text-muted);
     font-weight: normal;
 }
 
 .val {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     font-weight: 700;
 }
 
@@ -391,21 +353,8 @@
     color: var(--fat-color);
 }
 
-/* Personalización de la barra de desplazamiento horizontal */
-.meal-row::-webkit-scrollbar {
-    height: 6px;
-}
-
-.meal-row::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
-}
-
-.meal-row::-webkit-scrollbar-thumb {
-    background-color: rgba(82, 183, 136, 0.2);
-    border-radius: 8px;
-}
-
-.meal-row::-webkit-scrollbar-thumb:hover {
-    background-color: var(--primary);
-}
+/* ── Scrollbar horizontal ── */
+.meal-row::-webkit-scrollbar { height: 5px; }
+.meal-row::-webkit-scrollbar-track { background: rgba(0, 0, 0, .1); border-radius: 6px; }
+.meal-row::-webkit-scrollbar-thumb { background-color: rgba(62, 207, 142, .2); border-radius: 6px; }
+.meal-row::-webkit-scrollbar-thumb:hover { background-color: var(--primary); }

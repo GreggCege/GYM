@@ -1,42 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
 
 :root {
-    --bg-dark: #0a1510;
-    /* Verde bosque profundo orgánico */
-    --bg-light: #14291f;
-    /* Verde pino profundo */
-    --primary: #52b788;
-    /* Verde hoja fresco */
-    --primary-glow: rgba(82, 183, 136, 0.35);
-    /* Resplandor verde */
-    --text-main: #f3f7f5;
-    /* Texto menta claro */
-    --text-muted: #8fa89b;
-    /* Texto salvia apagado */
-    --glass-bg: rgba(20, 41, 31, 0.75);
-    /* Fondo estilo cristal con tinte forest */
-    --glass-border: rgba(255, 255, 255, 0.06);
-    /* Borde estilo cristal */
+    /* Paleta gris / verde / azul */
+    --bg-dark: #111318;
+    --bg-light: #181b22;
+    --primary: #3ecf8e;
+    --primary-glow: rgba(62, 207, 142, 0.25);
+    --accent-blue: #4ea8de;
+    --accent-warm: #f59e6b;
+    --text-main: #e8eaed;
+    --text-muted: #8b919a;
+    --glass-bg: rgba(24, 27, 34, 0.8);
+    --glass-border: rgba(255, 255, 255, 0.07);
 
-    /* Nuevas variables de diseño natural */
-    --accent-warm: #f4a261;
-    /* Terracota cálido */
-    --accent-gold: #e9c46a;
-    /* Trigo dorado */
-    --protein-color: #74c69d;
-    /* Verde menta */
-    --carb-color: #e9c46a;
-    /* Oro trigo */
-    --fat-color: #e76f51;
-    /* Terracota tierra */
+    /* Macros */
+    --protein-color: #3ecf8e;
+    --carb-color: #f5c542;
+    --fat-color: #e26352;
 }
+
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
     padding: 0;
-    font-family: 'Outfit', sans-serif;
-    background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-light) 100%);
-    background-attachment: fixed;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-dark);
     color: var(--text-main);
     min-height: 100vh;
     display: flex;
@@ -44,152 +33,129 @@ body {
     align-items: flex-start;
 }
 
+/* ── Contenedor ── */
 .container {
     max-width: 1000px;
-    width: 90%;
-    margin: 60px auto;
-    padding: 2rem;
+    width: 92%;
+    margin: 48px auto;
+    padding: 1.5rem;
 }
 
-/* Estilos del Título con degradado y sombra (Glow) */
+/* ── Título ── */
 h1 {
-    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
     font-weight: 800;
     text-align: center;
-    margin-bottom: 3rem;
-    background: linear-gradient(to right, #b7e4c7, #52b788);
+    margin-bottom: 2.5rem;
+    background: linear-gradient(135deg, var(--primary), var(--accent-blue));
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-shadow: 0 8px 24px var(--primary-glow);
-    animation: fadeInDown 0.8s ease-out;
-    letter-spacing: -1px;
+    animation: fadeDown .6s ease-out;
 }
 
-/* Contenedor del Menú de navegación */
+/* ── Menú de navegación ── */
 .menu {
     display: flex;
     justify-content: center;
-    gap: 1.5rem;
-    margin-bottom: 4rem;
+    gap: 1rem;
+    margin-bottom: 3rem;
     flex-wrap: wrap;
-    animation: fadeIn 1s ease-out 0.2s both;
+    animation: fadeUp .6s ease-out .1s both;
 }
 
-/* Estilos de las opciones del menú */
 .menu-item {
     text-decoration: none;
     color: var(--text-main);
     background: var(--glass-bg);
-    padding: 1rem 2.5rem;
-    border-radius: 9999px;
-    /* Botones completamente redondeados */
+    padding: .85rem 2rem;
+    border-radius: 12px;
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(12px);
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 600;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    position: relative;
-    overflow: hidden;
+    transition: background .25s, border-color .25s, transform .25s, box-shadow .25s;
 }
 
-/* Micro-animaciones al pasar el cursor por el menú */
 .menu-item:hover {
-    transform: translateY(-5px);
+    transform: translateY(-3px);
     background: var(--primary);
     border-color: var(--primary);
-    box-shadow: 0 10px 25px var(--primary-glow);
-    color: #0a1510; /* Color oscuro para mayor contraste sobre el verde */
+    color: #111318;
+    box-shadow: 0 6px 20px var(--primary-glow);
 }
 
-/* Contenedor de las secciones para demostración */
+/* ── Grid de contenido ── */
 .content {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 2rem;
-    animation: fadeIn 1s ease-out 0.4s both;
+    gap: 1.5rem;
+    animation: fadeUp .6s ease-out .2s both;
 }
 
-/* Estilos para las tarjetas de contenido (Glassmorphism) */
+/* ── Tarjetas ── */
 .card {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    border-radius: 24px;
-    padding: 2.5rem 2rem;
-    backdrop-filter: blur(12px);
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    transition: transform .3s, box-shadow .3s, border-color .3s;
     text-align: center;
 }
 
-/* Hover dinámico en las tarjetas */
 .card:hover {
-    transform: translateY(-10px) scale(1.02);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--primary);
-    background: rgba(20, 41, 31, 0.85);
+    transform: translateY(-6px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .4);
+    border-color: rgba(62, 207, 142, .2);
 }
 
 .card h2 {
-    font-size: 1.75rem;
-    margin-top: 0;
-    margin-bottom: 1rem;
-    color: #74c69d;
-    /* Verde salvia claro */
+    font-size: 1.5rem;
+    margin: 0 0 .75rem;
+    color: var(--accent-blue);
 }
 
 .card p {
     color: var(--text-muted);
-    line-height: 1.6;
-    margin-bottom: 0;
-    font-size: 1.05rem;
+    line-height: 1.65;
+    margin: 0;
+    font-size: .95rem;
 }
 
-/* Animaciones */
-@keyframes fadeInDown {
-    from {
-        opacity: 0;
-        transform: translateY(-30px);
-    }
+/* ── Animaciones ── */
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Diseño Responsivo para celulares */
+/* ── Responsive ── */
 @media (max-width: 600px) {
     .menu {
         flex-direction: column;
         align-items: center;
-        gap: 1rem;
+        gap: .75rem;
     }
 
     .menu-item {
         width: 100%;
         text-align: center;
-        box-sizing: border-box;
     }
 
     .container {
         padding: 1rem;
-        margin: 30px auto;
+        margin: 24px auto;
     }
 
     .card {
-        padding: 2rem 1.5rem;
+        padding: 1.5rem 1.2rem;
     }
 }
