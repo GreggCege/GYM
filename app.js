@@ -1,0 +1,715 @@
+// ============================================================
+// app.js — Archivo principal unificado con Dual Storage (LocalStorage + Firestore)
+// Contiene la lógica de: Comidas, Descanso y Entrenamientos.
+// Cada sección se ejecuta solo si los elementos de su página
+// existen en el DOM, así se puede cargar desde cualquier HTML.
+// ============================================================
+
+function getActiveUid() {
+    return (window._authUser && window._authUser.uid) || 
+           (window.auth && window.auth.currentUser && window.auth.currentUser.uid) || 
+           null;
+}
+
+// ============================================================
+// ==================  SECCIÓN: COMIDAS  =======================
+// ============================================================
+(function initComidas() {
+    const macroForm = document.getElementById('macroForm');
+    if (!macroForm) return; // No estamos en la página de comidas
+
+    const resultContainer = document.getElementById('resultContainer');
+    const btnEditar = document.getElementById('btnEditar');
+
+    const inputs = {
+        peso: document.getElementById('peso'),
+        estatura: document.getElementById('estatura'),
+        edad: document.getElementById('edad'),
+        genero: document.getElementById('genero'),
+        actividad: document.getElementById('actividad'),
+        objetivo: document.getElementById('objetivo')
+    };
+
+    const spans = {
+        calorias: document.getElementById('caloriasTotal'),
+        proteinas: document.getElementById('proteinasVal'),
+        grasas: document.getElementById('grasasVal'),
+        carbos: document.getElementById('carboVal')
+    };
+
+    const daysOfWeek = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+    // Construir la UI de las pestañas y tarjetas semanal inmediatamente
+    function buildWeeklyUI() {
+        const daysContainer = document.getElementById('days-container');
+        const tabsContainer = document.getElementById('day-tabs');
+        if (!daysContainer || daysContainer.dataset.initialized === 'true') return;
+        daysContainer.dataset.initialized = 'true';
+
+        const currentDayIndex = new Date().getDay();
+        const initialDayIndex = currentDayIndex === 0 ? 6 : currentDayIndex - 1;
+
+        if (tabsContainer) tabsContainer.innerHTML = '';
+        daysContainer.innerHTML = '';
+
+        daysOfWeek.forEach((day, index) => {
+            const dayId = day.toLowerCase().replace('é', 'e').replace('á', 'a');
+
+            // --- Generar Pestaña ---
+            if (tabsContainer) {
+                const tabBtn = document.createElement('button');
+                tabBtn.type = 'button';
+                tabBtn.className = 'day-tab-btn ' + (index === initialDayIndex ? 'active' : '');
+                tabBtn.textContent = day;
+                tabBtn.setAttribute('data-target', dayId);
+                tabsContainer.appendChild(tabBtn);
+
+                tabBtn.addEventListener('click', () => {
+                    document.querySelectorAll('.day-tab-btn').forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.day-tracker-card').forEach(card => card.classList.remove('active'));
+
+                    tabBtn.classList.add('active');
+                    const card = document.getElementById(`card-${dayId}`);
+                    if (card) card.classList.add('active');
+                });
+            }
+
+            // --- Generar Tarjeta ---
+            const dayCard = document.createElement('div');
+            dayCard.className = 'day-tracker-card ' + (index === initialDayIndex ? 'active' : '');
+            dayCard.id = `card-${dayId}`;
+
+            dayCard.innerHTML = `
+                <div class="day-header">
+                    <h3>${day}</h3>
+                    <button type="button" class="btn-add-meal" data-day="${dayId}" title="Añadir comida">+</button>
+                </div>
+                <div class="meals-list" id="meals-${dayId}"></div>
+                <div class="day-totals">
+                    <h4>Total del día:</h4>
+                    <div class="macro-totals">
+                        <div><span id="total-cal-${dayId}" class="val">0</span> <small>kcal</small></div>
+                        <div><span id="total-pro-${dayId}" class="val">0</span> <small>Pro</small></div>
+                        <div><span id="total-car-${dayId}" class="val">0</span> <small>Carb</small></div>
+                        <div><span id="total-fat-${dayId}" class="val">0</span> <small>Gra</small></div>
+                    </div>
+                </div>
+            `;
+            daysContainer.appendChild(dayCard);
+        });
+
+        // Eventos para botones de añadir
+        daysContainer.querySelectorAll('.btn-add-meal').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const dayId = e.target.getAttribute('data-day');
+                addMealRow(dayId);
+            });
+        });
+    }
+
+    buildWeeklyUI();
+
+    // --- CARGA DE PERFIL DE MACROS ---
+    function loadMacroProfile() {
+        const uid = getActiveUid();
+        const localKey = 'gym_macros_profile_' + (uid || 'guest');
+        const savedLocal = localStorage.getItem(localKey) || localStorage.getItem('gym_macros_profile_guest');
+
+        if (savedLocal) {
+            try {
+                const profile = JSON.parse(savedLocal);
+                applyProfileData(profile);
+            } catch (e) {}
+        }
+
+        if (uid && window.db) {
+            db.collection('users').doc(uid).collection('macros').doc('profile').get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const cloudProfile = doc.data();
+                        applyProfileData(cloudProfile);
+                        localStorage.setItem(localKey, JSON.stringify(cloudProfile));
+                    }
+                })
+                .catch(err => console.warn("Firestore profile read fallback:", err));
+        }
+    }
+
+    function applyProfileData(profile) {
+        if (!profile) return;
+        inputs.peso.value = profile.peso || '';
+        inputs.estatura.value = profile.estatura || '';
+        inputs.edad.value = profile.edad || '';
+        inputs.genero.value = profile.genero || 'hombre';
+        inputs.actividad.value = profile.actividad || '1.2';
+        inputs.objetivo.value = profile.objetivo || 'mantenimiento';
+
+        if (profile.resultados) {
+            renderResults(profile.resultados);
+            macroForm.style.display = 'none';
+        }
+    }
+
+    // --- CARGA DE SEGUIMIENTO SEMANAL ---
+    function loadWeeklyData() {
+        buildWeeklyUI();
+        const uid = getActiveUid();
+        const localKey = 'gym_macros_weekly_' + (uid || 'guest');
+        const savedLocal = localStorage.getItem(localKey) || localStorage.getItem('gym_macros_weekly_guest');
+
+        if (savedLocal) {
+            try {
+                const data = JSON.parse(savedLocal);
+                renderWeeklyData(data);
+            } catch (e) {}
+        }
+
+        if (uid && window.db) {
+            db.collection('users').doc(uid).collection('macros').doc('weekly').get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const cloudData = doc.data();
+                        renderWeeklyData(cloudData);
+                        localStorage.setItem(localKey, JSON.stringify(cloudData));
+                    } else if (savedLocal) {
+                        try {
+                            const data = JSON.parse(savedLocal);
+                            db.collection('users').doc(uid).collection('macros').doc('weekly').set(data);
+                        } catch (e) {}
+                    }
+                })
+                .catch(err => console.warn("Firestore weekly read fallback:", err));
+        }
+    }
+
+    function renderWeeklyData(data) {
+        if (!data) return;
+        daysOfWeek.forEach(day => {
+            const dayId = day.toLowerCase().replace('é', 'e').replace('á', 'a');
+            const mealsList = document.getElementById(`meals-${dayId}`);
+            if (mealsList) mealsList.innerHTML = '';
+
+            if (data[dayId] && Array.isArray(data[dayId])) {
+                data[dayId].forEach(meal => {
+                    addMealRow(dayId, meal, false);
+                });
+                updateTotals(dayId);
+            }
+        });
+    }
+
+    function saveWeeklyData() {
+        const uid = getActiveUid();
+        const weeklyData = {};
+        daysOfWeek.forEach(day => {
+            const dayId = day.toLowerCase().replace('é', 'e').replace('á', 'a');
+            const mealsList = document.getElementById(`meals-${dayId}`);
+            if (!mealsList) return;
+
+            const meals = [];
+            mealsList.querySelectorAll('.meal-row').forEach(row => {
+                meals.push({
+                    name: row.querySelector('.meal-name')?.value || '',
+                    cal: row.querySelector('.meal-cal')?.value || '',
+                    pro: row.querySelector('.meal-pro')?.value || '',
+                    car: row.querySelector('.meal-car')?.value || '',
+                    fat: row.querySelector('.meal-fat')?.value || ''
+                });
+            });
+            weeklyData[dayId] = meals;
+        });
+
+        // Guardar en localStorage de inmediato
+        const localKey = 'gym_macros_weekly_' + (uid || 'guest');
+        localStorage.setItem(localKey, JSON.stringify(weeklyData));
+        localStorage.setItem('gym_macros_weekly_guest', JSON.stringify(weeklyData));
+
+        // Guardar en Firestore si el usuario está autenticado
+        if (uid && window.db) {
+            db.collection('users').doc(uid).collection('macros').doc('weekly').set(weeklyData)
+                .catch(err => console.warn("Firestore weekly save error:", err));
+        }
+    }
+
+    function addMealRow(dayId, data = { name: '', cal: '', pro: '', car: '', fat: '' }, save = true) {
+        buildWeeklyUI();
+        const mealsList = document.getElementById(`meals-${dayId}`);
+        if (!mealsList) return;
+
+        const row = document.createElement('div');
+        row.className = 'meal-row';
+
+        row.innerHTML = `
+            <input type="text" class="meal-name" placeholder="Ej: Pechuga con arroz" value="${data.name || ''}">
+            <div class="meal-macros-inputs">
+                <input type="number" class="meal-cal" placeholder="kcal" value="${data.cal || ''}" min="0">
+                <input type="number" class="meal-pro" placeholder="pro" value="${data.pro || ''}" min="0">
+                <input type="number" class="meal-car" placeholder="car" value="${data.car || ''}" min="0">
+                <input type="number" class="meal-fat" placeholder="gra" value="${data.fat || ''}" min="0">
+                <button type="button" class="btn-del-meal" title="Eliminar comida">×</button>
+            </div>
+        `;
+
+        mealsList.appendChild(row);
+
+        const rowInputs = row.querySelectorAll('input');
+        rowInputs.forEach(input => {
+            const resize = () => {
+                if (input.classList.contains('meal-name')) return;
+                const len = Math.max(input.value.length, input.placeholder.length);
+                input.style.width = (len + 1.5) + 'ch';
+            };
+            resize();
+
+            input.addEventListener('input', () => {
+                resize();
+                updateTotals(dayId);
+                saveWeeklyData();
+            });
+        });
+
+        row.querySelector('.btn-del-meal').addEventListener('click', () => {
+            row.style.opacity = '0';
+            setTimeout(() => {
+                row.remove();
+                updateTotals(dayId);
+                saveWeeklyData();
+            }, 200);
+        });
+
+        if (save) saveWeeklyData();
+    }
+
+    function updateTotals(dayId) {
+        const mealsList = document.getElementById(`meals-${dayId}`);
+        if (!mealsList) return;
+        let totalCal = 0, totalPro = 0, totalCar = 0, totalFat = 0;
+
+        mealsList.querySelectorAll('.meal-row').forEach(row => {
+            totalCal += parseFloat(row.querySelector('.meal-cal').value) || 0;
+            totalPro += parseFloat(row.querySelector('.meal-pro').value) || 0;
+            totalCar += parseFloat(row.querySelector('.meal-car').value) || 0;
+            totalFat += parseFloat(row.querySelector('.meal-fat').value) || 0;
+        });
+
+        const elCal = document.getElementById(`total-cal-${dayId}`);
+        const elPro = document.getElementById(`total-pro-${dayId}`);
+        const elCar = document.getElementById(`total-car-${dayId}`);
+        const elFat = document.getElementById(`total-fat-${dayId}`);
+
+        if (elCal) elCal.textContent = totalCal;
+        if (elPro) elPro.textContent = totalPro;
+        if (elCar) elCar.textContent = totalCar;
+        if (elFat) elFat.textContent = totalFat;
+    }
+
+    if (btnEditar) {
+        btnEditar.addEventListener('click', function () {
+            macroForm.style.display = 'block';
+            resultContainer.style.display = 'none';
+            setTimeout(() => {
+                macroForm.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        });
+    }
+
+    macroForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const currentProfile = {
+            peso: parseFloat(inputs.peso.value),
+            estatura: parseFloat(inputs.estatura.value),
+            edad: parseInt(inputs.edad.value),
+            genero: inputs.genero.value,
+            actividad: parseFloat(inputs.actividad.value),
+            objetivo: inputs.objetivo.value
+        };
+
+        let bmr = (10 * currentProfile.peso) + (6.25 * currentProfile.estatura) - (5 * currentProfile.edad);
+        if (currentProfile.genero === 'hombre') {
+            bmr += 5;
+        } else {
+            bmr -= 161;
+        }
+
+        let tdee = Math.round(bmr * currentProfile.actividad);
+
+        if (currentProfile.objetivo === 'definicion') {
+            tdee -= 500;
+        } else if (currentProfile.objetivo === 'volumen') {
+            tdee += 300;
+        }
+
+        const protMinGramos = Math.round(currentProfile.peso * 1.8);
+        const protMaxGramos = Math.round(currentProfile.peso * 2.2);
+        const protMinCalorias = protMinGramos * 4;
+        const protMaxCalorias = protMaxGramos * 4;
+
+        const grasasMinCalorias = Math.round(tdee * 0.20);
+        const grasasMaxCalorias = Math.round(tdee * 0.30);
+        const grasasMinGramos = Math.round(grasasMinCalorias / 9);
+        const grasasMaxGramos = Math.round(grasasMaxCalorias / 9);
+
+        const carbMinCalorias = Math.max(0, tdee - (protMaxCalorias + grasasMaxCalorias));
+        const carbMaxCalorias = Math.max(0, tdee - (protMinCalorias + grasasMinCalorias));
+        const carbMinGramos = Math.round(carbMinCalorias / 4);
+        const carbMaxGramos = Math.round(carbMaxCalorias / 4);
+
+        const resultados = {
+            tdee: tdee,
+            proteinas: `${protMinGramos}-${protMaxGramos}g`,
+            grasas: `${grasasMinGramos}-${grasasMaxGramos}g`,
+            carbos: `${carbMinGramos}-${carbMaxGramos}g`,
+            pAvg: Math.round((protMinGramos + protMaxGramos) / 2),
+            fAvg: Math.round((grasasMinGramos + grasasMaxGramos) / 2),
+            cAvg: Math.round((carbMinGramos + carbMaxGramos) / 2)
+        };
+
+        currentProfile.resultados = resultados;
+
+        const uid = getActiveUid();
+        const localKey = 'gym_macros_profile_' + (uid || 'guest');
+        localStorage.setItem(localKey, JSON.stringify(currentProfile));
+        localStorage.setItem('gym_macros_profile_guest', JSON.stringify(currentProfile));
+
+        if (uid && window.db) {
+            db.collection('users').doc(uid).collection('macros').doc('profile').set(currentProfile)
+                .catch(err => console.warn("Firestore profile save error:", err));
+        }
+
+        renderResults(resultados);
+        macroForm.style.display = 'none';
+
+        setTimeout(() => {
+            resultContainer.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+    });
+
+    function renderResults(res) {
+        spans.calorias.textContent = res.tdee;
+        spans.proteinas.textContent = res.proteinas;
+        spans.grasas.textContent = res.grasas;
+        spans.carbos.textContent = res.carbos;
+        resultContainer.style.display = 'block';
+    }
+
+    // Inicializar inmediatamente desde localStorage
+    loadMacroProfile();
+    loadWeeklyData();
+
+    // Eventos de sesión para sincronizar con Firestore
+    window.addEventListener('authReady', () => {
+        loadMacroProfile();
+        loadWeeklyData();
+    });
+
+    if (window.auth) {
+        window.auth.onAuthStateChanged((user) => {
+            if (user) {
+                loadMacroProfile();
+                loadWeeklyData();
+            }
+        });
+    }
+})();
+
+
+// ============================================================
+// ==================  SECCIÓN: DESCANSO  ======================
+// ============================================================
+(function initDescanso() {
+    const sleepForm = document.getElementById('sleepForm');
+    if (!sleepForm) return; // No estamos en la página de descanso
+
+    const sleepRecords = document.getElementById('sleepRecords');
+    const sleepDateInput = document.getElementById('sleepDate');
+    if (sleepDateInput && !sleepDateInput.value) {
+        sleepDateInput.valueAsDate = new Date();
+    }
+
+    let records = [];
+
+    function loadRecords() {
+        const uid = getActiveUid();
+        const localKey = 'gym_sleep_records_' + (uid || 'guest');
+        const savedLocal = localStorage.getItem(localKey) || localStorage.getItem('gym_sleep_records_guest');
+
+        if (savedLocal) {
+            try {
+                records = JSON.parse(savedLocal) || [];
+                renderRecords();
+            } catch (e) {}
+        }
+
+        if (uid && window.db) {
+            db.collection('users').doc(uid).collection('sleep').doc('data').get()
+                .then((doc) => {
+                    if (doc.exists && doc.data().records) {
+                        records = doc.data().records;
+                        renderRecords();
+                        localStorage.setItem(localKey, JSON.stringify(records));
+                    } else if (savedLocal && records.length > 0) {
+                        db.collection('users').doc(uid).collection('sleep').doc('data').set({ records });
+                    }
+                })
+                .catch(err => console.warn("Firestore sleep read fallback:", err));
+        }
+    }
+
+    function saveRecords() {
+        const uid = getActiveUid();
+        const localKey = 'gym_sleep_records_' + (uid || 'guest');
+        localStorage.setItem(localKey, JSON.stringify(records));
+        localStorage.setItem('gym_sleep_records_guest', JSON.stringify(records));
+
+        if (uid && window.db) {
+            db.collection('users').doc(uid).collection('sleep').doc('data').set({ records })
+                .catch(err => console.warn("Firestore sleep save error:", err));
+        }
+    }
+
+    function calculateSleepHours(sleepTime, wakeTime) {
+        const [sleepHours, sleepMinutes] = sleepTime.split(':').map(Number);
+        const [wakeHours, wakeMinutes] = wakeTime.split(':').map(Number);
+
+        let sleepDate = new Date();
+        sleepDate.setHours(sleepHours, sleepMinutes, 0);
+
+        let wakeDate = new Date();
+        wakeDate.setHours(wakeHours, wakeMinutes, 0);
+
+        if (wakeDate < sleepDate) {
+            wakeDate.setDate(wakeDate.getDate() + 1);
+        }
+
+        const diffMs = wakeDate - sleepDate;
+        const totalHours = diffMs / (1000 * 60 * 60);
+
+        return totalHours.toFixed(1);
+    }
+
+    function renderRecords() {
+        if (!sleepRecords) return;
+        sleepRecords.innerHTML = '';
+
+        if (records.length === 0) {
+            sleepRecords.innerHTML = '<p style="color: var(--text-muted); text-align: center;">No has registrado tus horas de sueño. ¡Empieza hoy!</p>';
+            return;
+        }
+
+        const sortedRecords = [...records].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        sortedRecords.forEach((record) => {
+            const item = document.createElement('div');
+            item.className = 'log-item';
+
+            const recordDate = new Date(record.date);
+            recordDate.setMinutes(recordDate.getMinutes() + recordDate.getTimezoneOffset());
+            const dateString = recordDate.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            item.innerHTML = `
+                <div style="flex: 1;">
+                    <div style="font-size: 0.9rem; color: var(--text-muted); text-transform: capitalize; margin-bottom: 5px;">${dateString}</div>
+                    <div style="font-size: 1rem;">Se durmió: <b>${record.sleepTime}</b> - Se despertó: <b>${record.wakeTime}</b></div>
+                </div>
+                <div style="text-align: right; margin-left: 1rem;">
+                    <strong>${record.hours}h</strong>
+                    <br>
+                    <button type="button" class="delete-btn" style="margin-top: 8px;">Eliminar</button>
+                </div>
+            `;
+
+            item.querySelector('.delete-btn').addEventListener('click', () => {
+                deleteRecord(record.date);
+            });
+
+            sleepRecords.appendChild(item);
+        });
+    }
+
+    function deleteRecord(dateToMatch) {
+        records = records.filter(record => record.date !== dateToMatch);
+        saveRecords();
+        renderRecords();
+    }
+
+    sleepForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const date = document.getElementById('sleepDate').value;
+        const sleepTime = document.getElementById('sleepTime').value;
+        const wakeTime = document.getElementById('wakeTime').value;
+
+        const existingIndex = records.findIndex(r => r.date === date);
+        if (existingIndex !== -1) {
+            alert("Ya tienes un registro en esta fecha. Bórralo si deseas reemplazarlo.");
+            return;
+        }
+
+        const hours = calculateSleepHours(sleepTime, wakeTime);
+        records.push({ date, sleepTime, wakeTime, hours });
+
+        saveRecords();
+        renderRecords();
+    });
+
+    // Cargar datos inmediatamente desde localStorage
+    loadRecords();
+
+    window.addEventListener('authReady', () => {
+        loadRecords();
+    });
+
+    if (window.auth) {
+        window.auth.onAuthStateChanged((user) => {
+            if (user) loadRecords();
+        });
+    }
+})();
+
+
+// ============================================================
+// ===============  SECCIÓN: ENTRENAMIENTOS  ===================
+// ============================================================
+(function initEntrenamientos() {
+    const exerciseList = document.getElementById('exercise-list');
+    if (!exerciseList) return; // No estamos en la página de entrenamientos
+
+    const days = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+
+    function loadRoutine() {
+        const uid = getActiveUid();
+        const localKey = 'gym_routines_' + (uid || 'guest');
+        const savedLocal = localStorage.getItem(localKey) || localStorage.getItem('gym_routines_guest');
+
+        if (savedLocal) {
+            try {
+                const routineData = JSON.parse(savedLocal);
+                renderRoutine(routineData);
+            } catch (e) {}
+        }
+
+        if (uid && window.db) {
+            db.collection('users').doc(uid).collection('routines').doc('data').get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const cloudRoutine = doc.data();
+                        renderRoutine(cloudRoutine);
+                        localStorage.setItem(localKey, JSON.stringify(cloudRoutine));
+                    } else if (savedLocal) {
+                        try {
+                            const routineData = JSON.parse(savedLocal);
+                            db.collection('users').doc(uid).collection('routines').doc('data').set(routineData);
+                        } catch (e) {}
+                    }
+                })
+                .catch(err => console.warn("Firestore routine read fallback:", err));
+        }
+    }
+
+    function renderRoutine(routineData) {
+        if (!routineData) return;
+        days.forEach(day => {
+            const listElement = document.getElementById(`list-${day}`);
+            if (listElement) listElement.innerHTML = '';
+            if (routineData[day] && Array.isArray(routineData[day])) {
+                routineData[day].forEach(exerciseName => {
+                    addExerciseToRoutine(exerciseName, day, false);
+                });
+            }
+        });
+    }
+
+    function saveRoutine() {
+        const uid = getActiveUid();
+        const routineData = {};
+        days.forEach(day => {
+            const listElement = document.getElementById(`list-${day}`);
+            if (listElement) {
+                const items = listElement.querySelectorAll('.routine-item span');
+                routineData[day] = Array.from(items).map(span => span.textContent);
+            }
+        });
+
+        const localKey = 'gym_routines_' + (uid || 'guest');
+        localStorage.setItem(localKey, JSON.stringify(routineData));
+        localStorage.setItem('gym_routines_guest', JSON.stringify(routineData));
+
+        if (uid && window.db) {
+            db.collection('users').doc(uid).collection('routines').doc('data').set(routineData)
+                .catch(err => console.warn("Firestore routine save error:", err));
+        }
+    }
+
+    // Inicializar SortableJS
+    if (typeof Sortable !== 'undefined') {
+        days.forEach(day => {
+            const listElement = document.getElementById(`list-${day}`);
+            if (listElement) {
+                new Sortable(listElement, {
+                    group: 'shared',
+                    animation: 150,
+                    ghostClass: 'sortable-ghost',
+                    onSort: () => {
+                        saveRoutine();
+                    }
+                });
+            }
+        });
+    }
+
+    // Lógica para añadir ejercicios usando botones
+    const addButtons = document.querySelectorAll('.btn-add');
+    addButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const exerciseName = e.target.getAttribute('data-name');
+            const selectElement = e.target.parentElement.querySelector('.day-select');
+            const selectedDay = selectElement.value;
+
+            addExerciseToRoutine(exerciseName, selectedDay, true);
+        });
+    });
+
+    function addExerciseToRoutine(name, day, save = true) {
+        const listElement = document.getElementById(`list-${day}`);
+        if (!listElement) return;
+
+        const item = document.createElement('div');
+        item.className = 'routine-item';
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = name;
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn-delete';
+        deleteBtn.innerHTML = '×';
+        deleteBtn.title = 'Eliminar';
+        deleteBtn.onclick = () => {
+            item.remove();
+            saveRoutine();
+        };
+
+        item.appendChild(textSpan);
+        item.appendChild(deleteBtn);
+
+        listElement.appendChild(item);
+
+        if (save) {
+            saveRoutine();
+        }
+    }
+
+    // Cargar inmediatamente desde localStorage
+    loadRoutine();
+
+    window.addEventListener('authReady', () => {
+        loadRoutine();
+    });
+
+    if (window.auth) {
+        window.auth.onAuthStateChanged((user) => {
+            if (user) loadRoutine();
+        });
+    }
+})();

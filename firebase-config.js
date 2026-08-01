@@ -16,9 +16,17 @@ if (!firebase.apps.length) {
 const auth = firebase.auth();
 const db = firebase.firestore();
 
+// Habilitar persistencia offline en Firestore
+db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
+    if (err.code === 'failed-precondition') {
+        console.warn("Múltiples pestañas abiertas, persistencia habilitada en la pestaña principal.");
+    } else if (err.code === 'unimplemented') {
+        console.warn("El navegador no soporta persistencia offline de Firestore.");
+    }
+});
+
 // Almacenar globalmente para usar en otros scripts sin importación obligatoria
 window.auth = auth;
 window.db = db;
 
-// Para comprobar
 console.log("Firebase listo 🔥");

@@ -1,11 +1,15 @@
-// Escuchar cambios en el estado de autenticación
+// Variable global para que cualquier script pueda verificar si auth ya se resolvió
+window._authUser = null;
+
 auth.onAuthStateChanged((user) => {
+    const isLoginPage = window.location.pathname.includes('login');
+
     // Si la página NO es el login y el usuario NO está logueado, expulsarlo al login
-    if (!user && !window.location.pathname.includes('login.html')) {
+    if (!user && !isLoginPage) {
         window.location.href = 'login.html';
     }
     // Si la página ES el login y el usuario SÍ está logueado, mandarlo al inicio
-    else if (user && window.location.pathname.includes('login.html')) {
+    else if (user && isLoginPage) {
         window.location.href = 'index.html';
     }
 
@@ -38,6 +42,9 @@ auth.onAuthStateChanged((user) => {
                 });
             });
         }
+
+        // Guardar globalmente ANTES de disparar el evento
+        window._authUser = { uid: user.uid };
 
         // Disparar un evento personalizado para indicar que el usuario está listo y Firebase Auth ha terminado de cargar
         // Esto sirve para que los otros scripts sepan cuándo pueden empezar a cargar datos de la BD
