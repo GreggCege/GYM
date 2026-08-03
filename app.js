@@ -6,10 +6,81 @@
 // ============================================================
 
 function getActiveUid() {
-    return (window._authUser && window._authUser.uid) || 
-           (window.auth && window.auth.currentUser && window.auth.currentUser.uid) || 
-           null;
+    return (window._authUser && window._authUser.uid) ||
+        (window.auth && window.auth.currentUser && window.auth.currentUser.uid) ||
+        null;
 }
+
+// ============================================================
+// ==========  BASE DE DATOS DE ALIMENTOS (por 100g)  =========
+// ============================================================
+const FOOD_DATABASE = [
+    // Proteínas
+    { cat: 'Proteínas', name: 'Pechuga de pollo (cruda)', kcal: 120, pro: 22.5, car: 0, fat: 2.6, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', name: 'Pechuga de pollo (cocida)', kcal: 165, pro: 31.0, car: 0, fat: 3.6, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', name: 'Res magra 90/10 (cruda)', kcal: 176, pro: 20.0, car: 0, fat: 10.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', name: 'Res magra 90/10 (cocida)', kcal: 217, pro: 26.0, car: 0, fat: 12.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', name: 'Carne molida 85/15 (cruda)', kcal: 215, pro: 18.6, car: 0, fat: 15.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'porción (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', name: 'Carne molida 85/15 (cocida)', kcal: 250, pro: 26.0, car: 0, fat: 17.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'porción (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', name: 'Lomo de cerdo (crudo)', kcal: 143, pro: 21.0, car: 0, fat: 5.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', name: 'Atún en agua (escurrido)', kcal: 116, pro: 26.0, car: 0, fat: 1.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'lata escurrida (130 g)', grams: 130 }] },
+    { cat: 'Proteínas', name: 'Salmón (crudo)', kcal: 208, pro: 20.0, car: 0, fat: 13.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', name: 'Tilapia (cruda)', kcal: 96, pro: 20.0, car: 0, fat: 1.7, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (120 g)', grams: 120 }] },
+    { cat: 'Proteínas', name: 'Camarón (cocido)', kcal: 99, pro: 24.0, car: 0.2, fat: 0.3, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza (15 g)', grams: 15 }] },
+    { cat: 'Proteínas', name: 'Jamón de pavo', kcal: 104, pro: 18.0, car: 3.0, fat: 2.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'rebanada (25 g)', grams: 25 }] },
+    { cat: 'Proteínas', name: 'Chorizo (crudo)', kcal: 455, pro: 24.0, car: 2.0, fat: 38.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza (50 g)', grams: 50 }] },
+    { cat: 'Proteínas', name: 'Huevo entero (crudo)', kcal: 143, pro: 12.6, car: 0.7, fat: 9.5, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza (50 g)', grams: 50 }] },
+    { cat: 'Proteínas', name: 'Clara de huevo (cruda)', kcal: 52, pro: 11.0, car: 0.7, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'clara/pieza (33 g)', grams: 33 }] },
+
+    // Lácteos
+    { cat: 'Lácteos', name: 'Leche descremada', kcal: 34, pro: 3.4, car: 5.0, fat: 0.2, portions: [{ label: 'gramos/ml', grams: 1 }, { label: 'taza (240 g)', grams: 240 }, { label: 'vaso (250 g)', grams: 250 }] },
+    { cat: 'Lácteos', name: 'Leche entera', kcal: 61, pro: 3.2, car: 4.8, fat: 3.3, portions: [{ label: 'gramos/ml', grams: 1 }, { label: 'taza (240 g)', grams: 240 }, { label: 'vaso (250 g)', grams: 250 }] },
+    { cat: 'Lácteos', name: 'Yogur griego natural', kcal: 59, pro: 10.3, car: 3.6, fat: 0.4, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (240 g)', grams: 240 }, { label: 'envase (150 g)', grams: 150 }] },
+    { cat: 'Lácteos', name: 'Queso panela', kcal: 196, pro: 18.0, car: 3.0, fat: 13.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'rebanada (30 g)', grams: 30 }] },
+    { cat: 'Lácteos', name: 'Queso Oaxaca', kcal: 356, pro: 25.0, car: 2.5, fat: 28.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'porción (30 g)', grams: 30 }] },
+
+    // Carbohidratos
+    { cat: 'Carbohidratos', name: 'Arroz blanco (cocido)', kcal: 130, pro: 2.7, car: 28.2, fat: 0.3, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (150 g)', grams: 150 }] },
+    { cat: 'Carbohidratos', name: 'Arroz integral (cocido)', kcal: 111, pro: 2.6, car: 23.0, fat: 0.9, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (150 g)', grams: 150 }] },
+    { cat: 'Carbohidratos', name: 'Avena (cruda)', kcal: 389, pro: 16.9, car: 66.3, fat: 6.9, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (90 g)', grams: 90 }, { label: 'cucharada (10 g)', grams: 10 }] },
+    { cat: 'Carbohidratos', name: 'Pasta (cocida)', kcal: 131, pro: 5.0, car: 25.0, fat: 1.1, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (140 g)', grams: 140 }] },
+    { cat: 'Carbohidratos', name: 'Papa (cocida)', kcal: 87, pro: 1.9, car: 20.1, fat: 0.1, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (150 g)', grams: 150 }] },
+    { cat: 'Carbohidratos', name: 'Camote (cocido)', kcal: 90, pro: 2.0, car: 20.7, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (130 g)', grams: 130 }] },
+    { cat: 'Carbohidratos', name: 'Tortilla de maíz', kcal: 218, pro: 5.7, car: 44.6, fat: 2.9, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza (24 g)', grams: 24 }] },
+    { cat: 'Carbohidratos', name: 'Pan blanco', kcal: 265, pro: 9.0, car: 49.0, fat: 3.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'rebanada (28 g)', grams: 28 }] },
+    { cat: 'Carbohidratos', name: 'Pan integral', kcal: 247, pro: 13.0, car: 41.0, fat: 4.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'rebanada (28 g)', grams: 28 }] },
+    { cat: 'Carbohidratos', name: 'Pan Bimbo Cero', kcal: 240, pro: 12.0, car: 40.0, fat: 3.5, portions: [{ label: 'gramos', grams: 1 }, { label: 'rebanada (28 g)', grams: 28 }] },
+
+    // Legumbres
+    { cat: 'Legumbres', name: 'Frijol peruano (cocido)', kcal: 127, pro: 8.7, car: 22.8, fat: 0.5, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (170 g)', grams: 170 }] },
+    { cat: 'Legumbres', name: 'Frijol bayo (cocido)', kcal: 127, pro: 8.7, car: 22.8, fat: 0.5, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (170 g)', grams: 170 }] },
+    { cat: 'Legumbres', name: 'Frijol flor de mayo (cocido)', kcal: 127, pro: 8.7, car: 22.8, fat: 0.5, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (170 g)', grams: 170 }] },
+    { cat: 'Legumbres', name: 'Lentejas (cocidas)', kcal: 116, pro: 9.0, car: 20.1, fat: 0.4, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (170 g)', grams: 170 }] },
+    { cat: 'Legumbres', name: 'Garbanzos (cocidos)', kcal: 164, pro: 8.9, car: 27.4, fat: 2.6, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (170 g)', grams: 170 }] },
+
+    // Frutas
+    { cat: 'Frutas', name: 'Manzana', kcal: 52, pro: 0.3, car: 13.8, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (180 g)', grams: 180 }] },
+    { cat: 'Frutas', name: 'Plátano', kcal: 89, pro: 1.1, car: 22.8, fat: 0.3, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (118 g)', grams: 118 }] },
+    { cat: 'Frutas', name: 'Fresas', kcal: 32, pro: 0.7, car: 7.7, fat: 0.3, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (150 g)', grams: 150 }, { label: 'pieza (15 g)', grams: 15 }] },
+    { cat: 'Frutas', name: 'Naranja', kcal: 47, pro: 0.9, car: 11.8, fat: 0.1, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (130 g)', grams: 130 }] },
+    { cat: 'Frutas', name: 'Aguacate', kcal: 160, pro: 2.0, car: 8.5, fat: 14.7, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (170 g)', grams: 170 }, { label: 'mitad (85 g)', grams: 85 }] },
+
+    // Verduras
+    { cat: 'Verduras', name: 'Brócoli', kcal: 34, pro: 2.8, car: 6.6, fat: 0.4, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (100 g)', grams: 100 }] },
+    { cat: 'Verduras', name: 'Zanahoria', kcal: 41, pro: 0.9, car: 9.6, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza (100 g)', grams: 100 }] },
+    { cat: 'Verduras', name: 'Espinaca', kcal: 23, pro: 2.9, car: 3.6, fat: 0.4, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (60 g)', grams: 60 }] },
+    { cat: 'Verduras', name: 'Jitomate', kcal: 18, pro: 0.9, car: 3.9, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (120 g)', grams: 120 }] },
+    { cat: 'Verduras', name: 'Cebolla', kcal: 40, pro: 1.1, car: 9.3, fat: 0.1, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (110 g)', grams: 110 }] },
+    { cat: 'Verduras', name: 'Lechuga', kcal: 15, pro: 1.4, car: 2.9, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (50 g)', grams: 50 }] },
+
+    // Grasas
+    { cat: 'Grasas', name: 'Almendras', kcal: 579, pro: 21.2, car: 21.6, fat: 49.9, portions: [{ label: 'gramos', grams: 1 }, { label: 'puñado (30 g)', grams: 30 }] },
+    { cat: 'Grasas', name: 'Cacahuates', kcal: 567, pro: 25.8, car: 16.1, fat: 49.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'puñado (30 g)', grams: 30 }] },
+    { cat: 'Grasas', name: 'Nuez', kcal: 654, pro: 15.2, car: 13.7, fat: 65.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'puñado (30 g)', grams: 30 }] },
+    { cat: 'Grasas', name: 'Crema de cacahuate', kcal: 588, pro: 25.0, car: 20.0, fat: 50.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'cucharada (16 g)', grams: 16 }] },
+    { cat: 'Grasas', name: 'Aceite de oliva', kcal: 884, pro: 0.0, car: 0.0, fat: 100.0, portions: [{ label: 'gramos/ml', grams: 1 }, { label: 'cucharada (14 g)', grams: 14 }, { label: 'cucharadita (5 g)', grams: 5 }] },
+    { cat: 'Grasas', name: 'Mantequilla', kcal: 717, pro: 0.9, car: 0.1, fat: 81.1, portions: [{ label: 'gramos', grams: 1 }, { label: 'cucharada (14 g)', grams: 14 }, { label: 'cucharadita (5 g)', grams: 5 }] }
+];
 
 // ============================================================
 // ==================  SECCIÓN: COMIDAS  =======================
@@ -84,7 +155,21 @@ function getActiveUid() {
                     <h3>${day}</h3>
                     <button type="button" class="btn-add-meal" data-day="${dayId}" title="Añadir comida">+</button>
                 </div>
-                <div class="meals-list" id="meals-${dayId}"></div>
+                <div class="table-responsive-container">
+                    <div class="meals-table-header">
+                        <div class="col-alimento">Alimento</div>
+                        <div class="meal-header-macros">
+                            <div>Cantidad</div>
+                            <div style="grid-column: span 2;">Unidad</div>
+                            <div>kcal</div>
+                            <div>Proteína</div>
+                            <div>Carbohidratos</div>
+                            <div>Grasas</div>
+                            <div>Eliminar</div>
+                        </div>
+                    </div>
+                    <div class="meals-list" id="meals-${dayId}"></div>
+                </div>
                 <div class="day-totals">
                     <h4>Total del día:</h4>
                     <div class="macro-totals">
@@ -119,7 +204,7 @@ function getActiveUid() {
             try {
                 const profile = JSON.parse(savedLocal);
                 applyProfileData(profile);
-            } catch (e) {}
+            } catch (e) { }
         }
 
         if (uid && window.db) {
@@ -161,7 +246,7 @@ function getActiveUid() {
             try {
                 const data = JSON.parse(savedLocal);
                 renderWeeklyData(data);
-            } catch (e) {}
+            } catch (e) { }
         }
 
         if (uid && window.db) {
@@ -175,7 +260,7 @@ function getActiveUid() {
                         try {
                             const data = JSON.parse(savedLocal);
                             db.collection('users').doc(uid).collection('macros').doc('weekly').set(data);
-                        } catch (e) {}
+                        } catch (e) { }
                     }
                 })
                 .catch(err => console.warn("Firestore weekly read fallback:", err));
@@ -208,8 +293,14 @@ function getActiveUid() {
 
             const meals = [];
             mealsList.querySelectorAll('.meal-row').forEach(row => {
+                const unitSelect = row.querySelector('.meal-unit');
+                const selectedOpt = unitSelect?.options[unitSelect.selectedIndex];
                 meals.push({
                     name: row.querySelector('.meal-name')?.value || '',
+                    qty: row.querySelector('.meal-qty')?.value || '',
+                    unitGrams: unitSelect?.value || '1',
+                    unitLabel: selectedOpt?.text || 'gramos',
+                    grams: row.dataset.calculatedGrams || row.querySelector('.meal-qty')?.value || '0',
                     cal: row.querySelector('.meal-cal')?.value || '',
                     pro: row.querySelector('.meal-pro')?.value || '',
                     car: row.querySelector('.meal-car')?.value || '',
@@ -231,7 +322,13 @@ function getActiveUid() {
         }
     }
 
-    function addMealRow(dayId, data = { name: '', cal: '', pro: '', car: '', fat: '' }, save = true) {
+    function formatMacroVal(val) {
+        if (!val || val === 0) return '0';
+        const rounded = Math.round(val * 10) / 10;
+        return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(1);
+    }
+
+    function addMealRow(dayId, data = { name: '', cal: '', pro: '', car: '', fat: '', qty: '', unitGrams: '', grams: '' }, save = true) {
         buildWeeklyUI();
         const mealsList = document.getElementById(`meals-${dayId}`);
         if (!mealsList) return;
@@ -240,32 +337,174 @@ function getActiveUid() {
         row.className = 'meal-row';
 
         row.innerHTML = `
-            <input type="text" class="meal-name" placeholder="Ej: Pechuga con arroz" value="${data.name || ''}">
+            <div class="meal-selector-wrap">
+                <input type="text" class="meal-name" placeholder="Buscar alimento o escribir..." value="${data.name || ''}" autocomplete="off">
+                <div class="food-dropdown"></div>
+            </div>
             <div class="meal-macros-inputs">
-                <input type="number" class="meal-cal" placeholder="kcal" value="${data.cal || ''}" min="0">
-                <input type="number" class="meal-pro" placeholder="pro" value="${data.pro || ''}" min="0">
-                <input type="number" class="meal-car" placeholder="car" value="${data.car || ''}" min="0">
-                <input type="number" class="meal-fat" placeholder="gra" value="${data.fat || ''}" min="0">
+                <input type="number" class="meal-qty" placeholder="cant" value="${data.qty || (data.grams && !data.qty ? data.grams : '')}" min="0" step="0.1" title="Cantidad">
+                <select class="meal-unit" title="Unidad de medida">
+                    <option value="1">gramos</option>
+                </select>
+                <span class="meal-total-grams" title="Total en gramos">= ${data.grams || 0}g</span>
+                <input type="number" class="meal-cal" placeholder="kcal" value="${data.cal || ''}" min="0" step="0.1">
+                <input type="number" class="meal-pro" placeholder="pro" value="${data.pro || ''}" min="0" step="0.1">
+                <input type="number" class="meal-car" placeholder="car" value="${data.car || ''}" min="0" step="0.1">
+                <input type="number" class="meal-fat" placeholder="gra" value="${data.fat || ''}" min="0" step="0.1">
                 <button type="button" class="btn-del-meal" title="Eliminar comida">×</button>
             </div>
         `;
 
         mealsList.appendChild(row);
 
-        const rowInputs = row.querySelectorAll('input');
-        rowInputs.forEach(input => {
+        const nameInput = row.querySelector('.meal-name');
+        const dropdown = row.querySelector('.food-dropdown');
+        const qtyInput = row.querySelector('.meal-qty');
+        const unitSelect = row.querySelector('.meal-unit');
+        const gramsSpan = row.querySelector('.meal-total-grams');
+        const calInput = row.querySelector('.meal-cal');
+        const proInput = row.querySelector('.meal-pro');
+        const carInput = row.querySelector('.meal-car');
+        const fatInput = row.querySelector('.meal-fat');
+        let selectedFood = null;
+
+        function updateUnitSelect(food, targetUnitGrams = null) {
+            unitSelect.innerHTML = '';
+            if (food && food.portions && food.portions.length > 0) {
+                food.portions.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.grams;
+                    opt.textContent = p.label;
+                    unitSelect.appendChild(opt);
+                });
+            } else {
+                const opt = document.createElement('option');
+                opt.value = 1;
+                opt.textContent = 'gramos';
+                unitSelect.appendChild(opt);
+            }
+
+            if (targetUnitGrams) {
+                unitSelect.value = targetUnitGrams;
+            } else if (food && food.portions && food.portions.length > 1) {
+                unitSelect.selectedIndex = 1;
+            }
+        }
+
+        // Si la comida cargada coincide con la base de datos
+        if (data.name) {
+            const match = FOOD_DATABASE.find(f => f.name === data.name);
+            if (match) {
+                selectedFood = match;
+                updateUnitSelect(match, data.unitGrams);
+            }
+        }
+
+        function renderDropdown(query) {
+            dropdown.innerHTML = '';
+            if (!query || query.length < 1) { dropdown.classList.remove('visible'); return; }
+
+            const q = query.toLowerCase();
+            const matches = FOOD_DATABASE.filter(f =>
+                f.name.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q)
+            ).slice(0, 12);
+
+            if (matches.length === 0) { dropdown.classList.remove('visible'); return; }
+
+            let currentCat = '';
+            matches.forEach(food => {
+                if (food.cat !== currentCat) {
+                    currentCat = food.cat;
+                    const catLabel = document.createElement('div');
+                    catLabel.className = 'food-dropdown-cat';
+                    catLabel.textContent = currentCat;
+                    dropdown.appendChild(catLabel);
+                }
+                const opt = document.createElement('div');
+                opt.className = 'food-dropdown-item';
+                const portionText = (food.portions && food.portions.length > 1) ? ` (${food.portions[1].label})` : '';
+                opt.innerHTML = `<span class="food-item-name">${food.name}${portionText}</span><span class="food-item-info">${food.kcal} kcal/100g · P${food.pro} · C${food.car} · G${food.fat}</span>`;
+                opt.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    selectedFood = food;
+                    nameInput.value = food.name;
+                    dropdown.classList.remove('visible');
+
+                    updateUnitSelect(food);
+
+                    const pGrams = parseFloat(unitSelect.value) || 1;
+                    if (pGrams > 1) {
+                        qtyInput.value = qtyInput.value || 1;
+                    } else if (!qtyInput.value) {
+                        qtyInput.value = 100;
+                    }
+
+                    recalcFromQty();
+                });
+                dropdown.appendChild(opt);
+            });
+            dropdown.classList.add('visible');
+        }
+
+        // formatMacroVal is now defined at initComidas scope level
+
+        function recalcFromQty() {
+            const qty = parseFloat(qtyInput.value) || 0;
+            const portionGrams = parseFloat(unitSelect.value) || 1;
+            const totalGrams = qty * portionGrams;
+
+            row.dataset.calculatedGrams = totalGrams;
+            gramsSpan.textContent = `= ${formatMacroVal(totalGrams)}g`;
+
+            if (selectedFood) {
+                const factor = totalGrams / 100;
+                calInput.value = formatMacroVal(selectedFood.kcal * factor);
+                proInput.value = formatMacroVal(selectedFood.pro * factor);
+                carInput.value = formatMacroVal(selectedFood.car * factor);
+                fatInput.value = formatMacroVal(selectedFood.fat * factor);
+            }
+
+            updateTotals(dayId);
+            saveWeeklyData();
+        }
+
+        nameInput.addEventListener('input', () => {
+            selectedFood = null;
+            updateUnitSelect(null);
+            renderDropdown(nameInput.value);
+            updateTotals(dayId);
+            saveWeeklyData();
+        });
+
+        nameInput.addEventListener('focus', () => {
+            if (nameInput.value) renderDropdown(nameInput.value);
+        });
+
+        nameInput.addEventListener('blur', () => {
+            setTimeout(() => dropdown.classList.remove('visible'), 150);
+        });
+
+        qtyInput.addEventListener('input', recalcFromQty);
+        unitSelect.addEventListener('change', recalcFromQty);
+
+        // Resize e inputs manuales
+        const macroInputs = row.querySelectorAll('.meal-cal, .meal-pro, .meal-car, .meal-fat, .meal-qty');
+        macroInputs.forEach(input => {
             const resize = () => {
-                if (input.classList.contains('meal-name')) return;
-                const len = Math.max(input.value.length, input.placeholder.length);
+                const len = Math.max(String(input.value).length, input.placeholder.length);
                 input.style.width = (len + 1.5) + 'ch';
             };
             resize();
 
-            input.addEventListener('input', () => {
-                resize();
-                updateTotals(dayId);
-                saveWeeklyData();
-            });
+            if (!input.classList.contains('meal-qty')) {
+                input.addEventListener('input', () => {
+                    resize();
+                    updateTotals(dayId);
+                    saveWeeklyData();
+                });
+            } else {
+                input.addEventListener('input', resize);
+            }
         });
 
         row.querySelector('.btn-del-meal').addEventListener('click', () => {
@@ -297,10 +536,10 @@ function getActiveUid() {
         const elCar = document.getElementById(`total-car-${dayId}`);
         const elFat = document.getElementById(`total-fat-${dayId}`);
 
-        if (elCal) elCal.textContent = totalCal;
-        if (elPro) elPro.textContent = totalPro;
-        if (elCar) elCar.textContent = totalCar;
-        if (elFat) elFat.textContent = totalFat;
+        if (elCal) elCal.textContent = formatMacroVal(totalCal);
+        if (elPro) elPro.textContent = formatMacroVal(totalPro);
+        if (elCar) elCar.textContent = formatMacroVal(totalCar);
+        if (elFat) elFat.textContent = formatMacroVal(totalFat);
     }
 
     if (btnEditar) {
@@ -438,7 +677,7 @@ function getActiveUid() {
             try {
                 records = JSON.parse(savedLocal) || [];
                 renderRecords();
-            } catch (e) {}
+            } catch (e) { }
         }
 
         if (uid && window.db) {
@@ -586,7 +825,7 @@ function getActiveUid() {
             try {
                 const routineData = JSON.parse(savedLocal);
                 renderRoutine(routineData);
-            } catch (e) {}
+            } catch (e) { }
         }
 
         if (uid && window.db) {
@@ -600,7 +839,7 @@ function getActiveUid() {
                         try {
                             const routineData = JSON.parse(savedLocal);
                             db.collection('users').doc(uid).collection('routines').doc('data').set(routineData);
-                        } catch (e) {}
+                        } catch (e) { }
                     }
                 })
                 .catch(err => console.warn("Firestore routine read fallback:", err));

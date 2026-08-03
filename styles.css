@@ -116,6 +116,8 @@ h1 {
     padding: 2rem 1.5rem;
     transition: transform .3s, box-shadow .3s, border-color .3s;
     text-align: center;
+    height: auto;
+
 }
 
 .card:hover {
@@ -232,17 +234,41 @@ h1 {
     box-shadow: 0 8px 18px rgba(0, 0, 0, .25);
 }
 
-.macro-item.macro-protein { border-color: rgba(62, 207, 142, .15); }
-.macro-item.macro-protein .macro-value { color: var(--protein-color); }
-.macro-item.macro-protein:hover { border-color: var(--protein-color); }
+.macro-item.macro-protein {
+    border-color: rgba(62, 207, 142, .15);
+}
 
-.macro-item.macro-fat { border-color: rgba(245, 197, 66, .15); }
-.macro-item.macro-fat .macro-value { color: var(--carb-color); }
-.macro-item.macro-fat:hover { border-color: var(--carb-color); }
+.macro-item.macro-protein .macro-value {
+    color: var(--protein-color);
+}
 
-.macro-item.macro-carb { border-color: rgba(226, 99, 82, .15); }
-.macro-item.macro-carb .macro-value { color: var(--fat-color); }
-.macro-item.macro-carb:hover { border-color: var(--fat-color); }
+.macro-item.macro-protein:hover {
+    border-color: var(--protein-color);
+}
+
+.macro-item.macro-fat {
+    border-color: rgba(245, 197, 66, .15);
+}
+
+.macro-item.macro-fat .macro-value {
+    color: var(--carb-color);
+}
+
+.macro-item.macro-fat:hover {
+    border-color: var(--carb-color);
+}
+
+.macro-item.macro-carb {
+    border-color: rgba(226, 99, 82, .15);
+}
+
+.macro-item.macro-carb .macro-value {
+    color: var(--fat-color);
+}
+
+.macro-item.macro-carb:hover {
+    border-color: var(--fat-color);
+}
 
 .macro-label {
     font-size: .85rem;
@@ -257,7 +283,9 @@ h1 {
 }
 
 /* Seguimiento Semanal */
-.days-container { width: 100%; }
+.days-container {
+    width: 100%;
+}
 
 .day-tabs {
     display: flex;
@@ -271,12 +299,13 @@ h1 {
     background: rgba(24, 27, 34, .55);
     border: 1px solid var(--glass-border);
     color: var(--text-muted);
-    padding: .6rem 1rem;
+    padding: .6rem 1.2rem;
     border-radius: 10px;
     cursor: pointer;
     font-weight: 600;
     transition: background .25s, color .25s, border-color .25s;
     font-family: inherit;
+    font-size: 0.9rem;
 }
 
 .day-tab-btn:hover {
@@ -300,9 +329,13 @@ h1 {
     padding: 1.5rem;
     text-align: left;
     animation: fadeIn .35s ease-out;
+    width: 100%;
+    box-sizing: border-box;
 }
 
-.day-tracker-card.active { display: block; }
+.day-tracker-card.active {
+    display: block;
+}
 
 .day-header {
     display: flex;
@@ -342,103 +375,403 @@ h1 {
     transform: scale(1.1);
 }
 
-.meals-list {
+/* ============================================================
+   ESTILOS DE TABLA DE COMIDAS & COMPONENTES MODERNOS
+   ============================================================ */
+
+/* Contenedor comidas específico */
+.comidas-content {
     display: flex;
     flex-direction: column;
-    gap: .75rem;
+    align-items: center;
+    gap: 2.5rem;
+    width: 100%;
+}
+
+.comidas-content .card {
+    text-align: left;
+}
+
+/* Calculadora grande */
+.calculator-card {
+    width: 100%;
+    max-width: 950px !important;
+    margin: 0 auto;
+    padding: 3rem 2.5rem !important;
+    border-radius: 16px;
+    box-sizing: border-box;
+}
+
+.calculator-card h2 {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+.calculator-card p {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 1.02rem;
+}
+
+.calculator-card .form-group label {
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.calculator-card .form-group input,
+.calculator-card .form-group select {
+    padding: 0.85rem;
+    font-size: 1rem;
+}
+
+.calculator-card .calories-highlight {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin: 1.25rem 0;
+    text-align: center;
+}
+
+.calculator-card .macro-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.calculator-card .macro-item {
+    padding: 1.5rem 1rem;
+    border-radius: 14px;
+    min-height: 110px;
+    justify-content: center;
+}
+
+.calculator-card .macro-label {
+    font-size: 0.95rem;
+    margin-bottom: 0.4rem;
+}
+
+.calculator-card .macro-value {
+    font-size: 1.6rem;
+}
+
+.calculator-card #btnEditar {
+    width: 100% !important;
+    display: block;
+    box-sizing: border-box;
+    margin-top: 2.5rem;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Seguimiento Semanal y Tabla */
+.weekly-tracker-card {
+    width: 100%;
+    max-width: 100% !important;
+    padding: 2.5rem 2rem !important;
+    grid-column: 1 / -1;
+    box-sizing: border-box;
+}
+
+.weekly-tracker-card h2,
+.weekly-tracker-card p {
+    text-align: left;
+}
+
+.weekly-tracker-card h2 {
+    font-size: 1.8rem;
+    color: var(--accent-blue);
+    margin-bottom: 0.5rem;
+}
+
+.weekly-tracker-card p {
+    font-size: 1rem;
     margin-bottom: 1.5rem;
 }
 
-.meal-row {
-    display: flex;
-    align-items: center;
-    gap: .6rem;
-    background: rgba(17, 19, 24, .55);
-    padding: .75rem;
-    border-radius: 10px;
-    border: 1px solid var(--glass-border);
-    transition: border-color .25s;
-    flex-wrap: nowrap;
+/* Tabla responsiva container */
+.table-responsive-container {
+    width: 100%;
     overflow-x: auto;
+    margin: 1.5rem 0;
+    border-radius: 12px;
+    background: rgba(17, 19, 24, 0.4);
+    border: 1px solid var(--glass-border);
+}
+
+.meals-table-header {
+    display: grid;
+    grid-template-columns: 2.5fr 7.5fr;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-weight: 600;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    min-width: 850px;
+    align-items: center;
+}
+
+.col-alimento {
+    text-align: left;
+    padding-left: 0.5rem;
+}
+
+.meal-header-macros {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 0.8fr 1fr 1fr 1fr 1fr 0.5fr;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.meal-header-macros > div {
+    text-align: center;
+}
+
+.meals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 850px;
+}
+
+.meal-row {
+    display: grid;
+    grid-template-columns: 2.5fr 7.5fr;
+    gap: 1rem;
+    align-items: center;
+    background: transparent !important;
+    padding: 0.6rem 1.25rem !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+    border-radius: 0 !important;
+    transition: background .2s;
+    width: auto !important;
+    min-width: 100% !important;
+}
+
+.meal-row:last-child {
+    border-bottom: none !important;
 }
 
 .meal-row:hover {
-    border-color: rgba(62, 207, 142, .18);
+    background: rgba(255, 255, 255, 0.02) !important;
 }
 
-.meal-name {
-    flex: 2;
-    min-width: 140px;
-    padding: .6rem;
-    border-radius: 8px;
-    border: 1px solid var(--glass-border);
-    background: var(--bg-dark);
-    color: var(--text-main);
-    box-sizing: border-box;
-    font-family: inherit;
-    font-size: .9rem;
-    transition: border-color .2s;
-}
-
-.meal-name:focus {
-    outline: none;
-    border-color: var(--primary);
+.meal-selector-wrap {
+    position: relative;
+    width: 100%;
 }
 
 .meal-macros-inputs {
-    display: flex;
-    gap: .5rem;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 0.8fr 1fr 1fr 1fr 1fr 0.5fr;
+    gap: 0.5rem;
     align-items: center;
-    flex-wrap: nowrap;
-    flex: 3;
+    width: 100%;
+}
+
+/* Inputs estilo celdas Notion/Linear */
+.meal-name,
+.meal-qty,
+.meal-unit,
+.meal-macros-inputs input {
+    width: 100% !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+    padding: 0.5rem !important;
+    color: var(--text-main) !important;
+    font-size: 0.9rem !important;
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s !important;
+    text-align: left;
 }
 
 .meal-macros-inputs input {
-    min-width: 6ch;
-    width: auto;
-    padding: .5rem .35rem;
-    border-radius: 8px;
-    border: 1px solid var(--glass-border);
-    background: var(--bg-dark);
-    color: var(--text-main);
     text-align: center;
-    font-family: inherit;
-    font-size: .9rem;
-    transition: border-color .2s;
 }
 
-.meal-macros-inputs input:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px var(--primary-glow);
+.meal-qty {
+    border-color: transparent !important;
+    background: transparent !important;
+    text-align: center;
 }
 
-.meal-macros-inputs input[type=number]::-webkit-inner-spin-button,
-.meal-macros-inputs input[type=number]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
+.meal-qty:hover {
+    background: rgba(78, 168, 222, 0.08) !important;
+    border-color: rgba(78, 168, 222, 0.2) !important;
+}
+
+.meal-qty:focus {
+    background: rgba(17, 19, 24, 0.85) !important;
+    border-color: var(--accent-blue) !important;
+    box-shadow: 0 0 0 2px rgba(78, 168, 222, 0.2) !important;
+}
+
+.meal-name:hover,
+.meal-unit:hover,
+.meal-macros-inputs input:not(.meal-qty):hover {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.meal-name:focus,
+.meal-unit:focus,
+.meal-macros-inputs input:not(.meal-qty):focus {
+    background: rgba(17, 19, 24, 0.85) !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 2px var(--primary-glow) !important;
+}
+
+/* Dropdown de alimentos absoluto */
+.food-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: max(100%, 320px);
+    background: var(--bg-dark);
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    margin-top: 4px;
+    max-height: min(60vh, 480px);
+    overflow-y: auto;
+    z-index: 200;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .65);
+    animation: fadeIn .2s ease-out;
+}
+
+.food-dropdown.visible {
+    display: block;
+}
+
+.food-dropdown-cat {
+    padding: .4rem .75rem;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    background: rgba(62, 207, 142, .06);
+    border-bottom: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+}
+
+.food-dropdown-item {
+    padding: .6rem .75rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    border-bottom: 1px solid var(--glass-border);
+    transition: background .15s;
+}
+
+.food-dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.food-dropdown-item:hover {
+    background: rgba(62, 207, 142, .12);
+}
+
+.food-item-name {
+    font-size: .88rem;
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+.food-item-info {
+    font-size: .72rem;
+    color: var(--text-muted);
+}
+
+.food-dropdown::-webkit-scrollbar {
+    width: 5px;
+}
+
+.food-dropdown::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.food-dropdown::-webkit-scrollbar-thumb {
+    background-color: rgba(62, 207, 142, .25);
+    border-radius: 6px;
+}
+
+.food-dropdown::-webkit-scrollbar-thumb:hover {
+    background-color: var(--primary);
+}
+
+.meal-total-grams {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--accent-warm);
+    background: rgba(245, 158, 107, .08);
+    padding: .35rem .5rem;
+    border-radius: 6px;
+    border: 1px solid rgba(245, 158, 107, .15);
+    white-space: nowrap;
+    text-align: center;
+    display: inline-block;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .btn-del-meal {
     background: transparent;
-    color: var(--fat-color);
+    color: var(--text-muted);
     border: none;
     cursor: pointer;
-    font-size: 1.4rem;
+    font-size: 1.25rem;
     padding: 0 .4rem;
     transition: color .2s, transform .2s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .btn-del-meal:hover {
-    color: #ef4444;
-    transform: scale(1.15);
+    color: var(--fat-color);
+    transform: scale(1.2);
+}
+
+/* Overrides de media queries responsivas */
+@media (max-width: 900px) {
+    .calculator-card {
+        padding: 2rem 1.5rem !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .calculator-card {
+        padding: 1.5rem 1rem !important;
+    }
+    .calculator-card .calories-highlight {
+        font-size: 2.8rem;
+    }
+    .calculator-card .macro-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.75rem;
+    }
+    .calculator-card .macro-item {
+        min-height: 80px;
+    }
+    .weekly-tracker-card {
+        padding: 1.5rem 1rem !important;
+    }
 }
 
 .day-totals {
-    background: rgba(62, 207, 142, .05);
-    padding: 1rem;
+    background: rgba(62, 207, 142, .03);
+    padding: 1.25rem;
     border-radius: 12px;
-    border: 1px solid rgba(62, 207, 142, .15);
+    border: 1px solid rgba(62, 207, 142, .1);
+    margin-top: 1rem;
 }
 
 .day-totals h4 {
@@ -473,23 +806,63 @@ h1 {
     font-weight: 700;
 }
 
-#total-cal-lunes, #total-cal-martes, #total-cal-miercoles, #total-cal-jueves, #total-cal-viernes, #total-cal-sabado, #total-cal-domingo {
+#total-cal-lunes,
+#total-cal-martes,
+#total-cal-miercoles,
+#total-cal-jueves,
+#total-cal-viernes,
+#total-cal-sabado,
+#total-cal-domingo {
     color: var(--accent-warm);
 }
-#total-pro-lunes, #total-pro-martes, #total-pro-miercoles, #total-pro-jueves, #total-pro-viernes, #total-pro-sabado, #total-pro-domingo {
+
+#total-pro-lunes,
+#total-pro-martes,
+#total-pro-miercoles,
+#total-pro-jueves,
+#total-pro-viernes,
+#total-pro-sabado,
+#total-pro-domingo {
     color: var(--protein-color);
 }
-#total-car-lunes, #total-car-martes, #total-car-miercoles, #total-car-jueves, #total-car-viernes, #total-car-sabado, #total-car-domingo {
+
+#total-car-lunes,
+#total-car-martes,
+#total-car-miercoles,
+#total-car-jueves,
+#total-car-viernes,
+#total-car-sabado,
+#total-car-domingo {
     color: var(--carb-color);
 }
-#total-fat-lunes, #total-fat-martes, #total-fat-miercoles, #total-fat-jueves, #total-fat-viernes, #total-fat-sabado, #total-fat-domingo {
+
+#total-fat-lunes,
+#total-fat-martes,
+#total-fat-miercoles,
+#total-fat-jueves,
+#total-fat-viernes,
+#total-fat-sabado,
+#total-fat-domingo {
     color: var(--fat-color);
 }
 
-.meal-row::-webkit-scrollbar { height: 5px; }
-.meal-row::-webkit-scrollbar-track { background: rgba(0, 0, 0, .1); border-radius: 6px; }
-.meal-row::-webkit-scrollbar-thumb { background-color: rgba(62, 207, 142, .2); border-radius: 6px; }
-.meal-row::-webkit-scrollbar-thumb:hover { background-color: var(--primary); }
+.meal-row::-webkit-scrollbar {
+    height: 5px;
+}
+
+.meal-row::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, .1);
+    border-radius: 6px;
+}
+
+.meal-row::-webkit-scrollbar-thumb {
+    background-color: rgba(62, 207, 142, .2);
+    border-radius: 6px;
+}
+
+.meal-row::-webkit-scrollbar-thumb:hover {
+    background-color: var(--primary);
+}
 
 
 /* ============================================================
@@ -692,7 +1065,9 @@ h1 {
     transition: border-color .2s, transform .2s;
 }
 
-.routine-item:active { cursor: grabbing; }
+.routine-item:active {
+    cursor: grabbing;
+}
 
 .routine-item:hover {
     border-color: var(--primary);
@@ -888,18 +1263,39 @@ h1 {
    ANIMACIONES Y RESPONSIVE
    ============================================================ */
 @keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-20px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @media (max-width: 900px) {
