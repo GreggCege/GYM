@@ -1,5 +1,6 @@
 // Variable global para que cualquier script pueda verificar si auth ya se resolvió
 window._authUser = null;
+window._authReady = false; // Flag para detectar si authReady ya ocurrió (evita race condition)
 
 auth.onAuthStateChanged((user) => {
     const isLoginPage = window.location.pathname.includes('login');
@@ -45,6 +46,7 @@ auth.onAuthStateChanged((user) => {
 
         // Guardar globalmente ANTES de disparar el evento
         window._authUser = { uid: user.uid };
+        window._authReady = true; // Marcar que auth ya se resolvió (para scripts que se inicializaron tarde)
 
         // Disparar un evento personalizado para indicar que el usuario está listo y Firebase Auth ha terminado de cargar
         // Esto sirve para que los otros scripts sepan cuándo pueden empezar a cargar datos de la BD

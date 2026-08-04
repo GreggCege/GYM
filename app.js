@@ -92,6 +92,9 @@ const FOOD_DATABASE = [
     const resultContainer = document.getElementById('resultContainer');
     const btnEditar = document.getElementById('btnEditar');
 
+    let profileUnsubscribe = null;
+    let weeklyUnsubscribe = null;
+
     const inputs = {
         peso: document.getElementById('peso'),
         estatura: document.getElementById('estatura'),
@@ -207,16 +210,17 @@ const FOOD_DATABASE = [
             } catch (e) { }
         }
 
+        if (profileUnsubscribe) profileUnsubscribe();
+
         if (uid && window.db) {
-            db.collection('users').doc(uid).collection('macros').doc('profile').get()
-                .then((doc) => {
+            profileUnsubscribe = db.collection('users').doc(uid).collection('macros').doc('profile')
+                .onSnapshot((doc) => {
                     if (doc.exists) {
                         const cloudProfile = doc.data();
                         applyProfileData(cloudProfile);
                         localStorage.setItem(localKey, JSON.stringify(cloudProfile));
                     }
-                })
-                .catch(err => console.warn("Firestore profile read fallback:", err));
+                }, err => console.warn("Firestore profile read fallback:", err));
         }
     }
 
@@ -249,9 +253,11 @@ const FOOD_DATABASE = [
             } catch (e) { }
         }
 
+        if (weeklyUnsubscribe) weeklyUnsubscribe();
+
         if (uid && window.db) {
-            db.collection('users').doc(uid).collection('macros').doc('weekly').get()
-                .then((doc) => {
+            weeklyUnsubscribe = db.collection('users').doc(uid).collection('macros').doc('weekly')
+                .onSnapshot((doc) => {
                     if (doc.exists) {
                         const cloudData = doc.data();
                         renderWeeklyData(cloudData);
@@ -262,8 +268,7 @@ const FOOD_DATABASE = [
                             db.collection('users').doc(uid).collection('macros').doc('weekly').set(data);
                         } catch (e) { }
                     }
-                })
-                .catch(err => console.warn("Firestore weekly read fallback:", err));
+                }, err => console.warn("Firestore weekly read fallback:", err));
         }
     }
 
@@ -636,18 +641,16 @@ const FOOD_DATABASE = [
     loadMacroProfile();
     loadWeeklyData();
 
-    // Eventos de sesión para sincronizar con Firestore
-    window.addEventListener('authReady', () => {
+    // Sincronizar con Firestore cuando la auth esté lista
+    // Si authReady ya ocurrió antes de que este listener se registrara (race condition en móvil),
+    // cargamos los datos de inmediato sin esperar el evento.
+    if (window._authReady) {
         loadMacroProfile();
         loadWeeklyData();
-    });
-
-    if (window.auth) {
-        window.auth.onAuthStateChanged((user) => {
-            if (user) {
-                loadMacroProfile();
-                loadWeeklyData();
-            }
+    } else {
+        window.addEventListener('authReady', () => {
+            loadMacroProfile();
+            loadWeeklyData();
         });
     }
 })();
@@ -667,6 +670,7 @@ const FOOD_DATABASE = [
     }
 
     let records = [];
+    let sleepUnsubscribe = null;
 
     function loadRecords() {
         const uid = getActiveUid();
@@ -680,18 +684,20 @@ const FOOD_DATABASE = [
             } catch (e) { }
         }
 
+        if (sleepUnsubscribe) sleepUnsubscribe();
+
         if (uid && window.db) {
-            db.collection('users').doc(uid).collection('sleep').doc('data').get()
-                .then((doc) => {
+            sleepUnsubscribe = db.collection('users').doc(uid).collection('sleep').doc('data')
+                .onSnapshot((doc) => {
                     if (doc.exists && doc.data().records) {
-                        records = doc.data().records;
+                        const cloudRecords = doc.data().records;
+                        records = cloudRecords;
                         renderRecords();
                         localStorage.setItem(localKey, JSON.stringify(records));
                     } else if (savedLocal && records.length > 0) {
                         db.collection('users').doc(uid).collection('sleep').doc('data').set({ records });
                     }
-                })
-                .catch(err => console.warn("Firestore sleep read fallback:", err));
+                }, err => console.warn("Firestore sleep read fallback:", err));
         }
     }
 
@@ -795,13 +801,12 @@ const FOOD_DATABASE = [
     // Cargar datos inmediatamente desde localStorage
     loadRecords();
 
-    window.addEventListener('authReady', () => {
+    // Sincronizar con Firestore cuando la auth esté lista
+    if (window._authReady) {
         loadRecords();
-    });
-
-    if (window.auth) {
-        window.auth.onAuthStateChanged((user) => {
-            if (user) loadRecords();
+    } else {
+        window.addEventListener('authReady', () => {
+            loadRecords();
         });
     }
 })();
@@ -815,6 +820,7 @@ const FOOD_DATABASE = [
     if (!exerciseList) return; // No estamos en la página de entrenamientos
 
     const days = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+    let routinesUnsubscribe = null;
 
     function loadRoutine() {
         const uid = getActiveUid();
@@ -828,9 +834,11 @@ const FOOD_DATABASE = [
             } catch (e) { }
         }
 
+        if (routinesUnsubscribe) routinesUnsubscribe();
+
         if (uid && window.db) {
-            db.collection('users').doc(uid).collection('routines').doc('data').get()
-                .then((doc) => {
+            routinesUnsubscribe = db.collection('users').doc(uid).collection('routines').doc('data')
+                .onSnapshot((doc) => {
                     if (doc.exists) {
                         const cloudRoutine = doc.data();
                         renderRoutine(cloudRoutine);
@@ -841,8 +849,7 @@ const FOOD_DATABASE = [
                             db.collection('users').doc(uid).collection('routines').doc('data').set(routineData);
                         } catch (e) { }
                     }
-                })
-                .catch(err => console.warn("Firestore routine read fallback:", err));
+                }, err => console.warn("Firestore routine read fallback:", err));
         }
     }
 
@@ -942,13 +949,12 @@ const FOOD_DATABASE = [
     // Cargar inmediatamente desde localStorage
     loadRoutine();
 
-    window.addEventListener('authReady', () => {
+    // Sincronizar con Firestore cuando la auth esté lista
+    if (window._authReady) {
         loadRoutine();
-    });
-
-    if (window.auth) {
-        window.auth.onAuthStateChanged((user) => {
-            if (user) loadRoutine();
+    } else {
+        window.addEventListener('authReady', () => {
+            loadRoutine();
         });
     }
 })();
