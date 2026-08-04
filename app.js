@@ -235,6 +235,7 @@ const FOOD_DATABASE = [
             // Listener en tiempo real para detectar cambios desde otros dispositivos
             profileUnsubscribe = db.collection('users').doc(uid).collection('macros').doc('profile')
                 .onSnapshot((doc) => {
+                    if (doc.metadata && doc.metadata.hasPendingWrites) return;
                     if (doc.exists) {
                         const cloudProfile = doc.data();
                         applyProfileData(cloudProfile);
@@ -304,6 +305,8 @@ const FOOD_DATABASE = [
             // Listener en tiempo real para detectar cambios desde otros dispositivos
             weeklyUnsubscribe = db.collection('users').doc(uid).collection('macros').doc('weekly')
                 .onSnapshot((doc) => {
+                    // Si el cambio viene de una escritura local en este cliente, ignorar para no reiniciar el DOM/foco
+                    if (doc.metadata && doc.metadata.hasPendingWrites) return;
                     if (doc.exists) {
                         const cloudData = doc.data();
                         renderWeeklyData(cloudData);
@@ -335,6 +338,7 @@ const FOOD_DATABASE = [
         });
     }
 
+    let weeklySaveTimeout = null;
     function saveWeeklyData() {
         const uid = getActiveUid();
         const weeklyData = {};
@@ -367,11 +371,14 @@ const FOOD_DATABASE = [
         localStorage.setItem(localKey, JSON.stringify(weeklyData));
         localStorage.setItem('gym_macros_weekly_guest', JSON.stringify(weeklyData));
 
-        // Guardar en Firestore si el usuario está autenticado
-        if (uid && window.db) {
-            db.collection('users').doc(uid).collection('macros').doc('weekly').set(weeklyData)
-                .catch(err => console.warn("Firestore weekly save error:", err));
-        }
+        // Guardar en Firestore con debounce para no saturar la BD ni interrumpir la escritura del usuario
+        if (weeklySaveTimeout) clearTimeout(weeklySaveTimeout);
+        weeklySaveTimeout = setTimeout(() => {
+            if (uid && window.db) {
+                db.collection('users').doc(uid).collection('macros').doc('weekly').set(weeklyData)
+                    .catch(err => console.warn("Firestore weekly save error:", err));
+            }
+        }, 500);
     }
 
     function formatMacroVal(val) {
@@ -754,6 +761,7 @@ const FOOD_DATABASE = [
             // Listener en tiempo real para detectar cambios desde otros dispositivos
             sleepUnsubscribe = db.collection('users').doc(uid).collection('sleep').doc('data')
                 .onSnapshot((doc) => {
+                    if (doc.metadata && doc.metadata.hasPendingWrites) return;
                     if (doc.exists && doc.data().records) {
                         records = doc.data().records;
                         renderRecords();
@@ -927,6 +935,7 @@ const FOOD_DATABASE = [
             // Listener en tiempo real para detectar cambios desde otros dispositivos
             routinesUnsubscribe = db.collection('users').doc(uid).collection('routines').doc('data')
                 .onSnapshot((doc) => {
+                    if (doc.metadata && doc.metadata.hasPendingWrites) return;
                     if (doc.exists) {
                         const cloudRoutine = doc.data();
                         renderRoutine(cloudRoutine);
