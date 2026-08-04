@@ -198,21 +198,41 @@ const FOOD_DATABASE = [
     buildWeeklyUI();
 
     // --- CARGA DE PERFIL DE MACROS ---
-    function loadMacroProfile() {
+    async function loadMacroProfile() {
         const uid = getActiveUid();
         const localKey = 'gym_macros_profile_' + (uid || 'guest');
-        const savedLocal = localStorage.getItem(localKey) || localStorage.getItem('gym_macros_profile_guest');
-
-        if (savedLocal) {
-            try {
-                const profile = JSON.parse(savedLocal);
-                applyProfileData(profile);
-            } catch (e) { }
-        }
 
         if (profileUnsubscribe) profileUnsubscribe();
 
         if (uid && window.db) {
+            // Con usuario autenticado, Firestore es la fuente de verdad
+            try {
+                const doc = await db.collection('users').doc(uid).collection('macros').doc('profile').get();
+                if (doc.exists) {
+                    const cloudProfile = doc.data();
+                    applyProfileData(cloudProfile);
+                    localStorage.setItem(localKey, JSON.stringify(cloudProfile));
+                } else {
+                    // No hay datos en la nube — subir datos locales si existen
+                    const savedLocal = localStorage.getItem(localKey);
+                    if (savedLocal) {
+                        try {
+                            const profile = JSON.parse(savedLocal);
+                            applyProfileData(profile);
+                            db.collection('users').doc(uid).collection('macros').doc('profile').set(profile)
+                                .catch(e => console.warn("Firestore profile upload error:", e));
+                        } catch (e) { }
+                    }
+                }
+            } catch (err) {
+                console.warn("Firestore profile load error, usando localStorage:", err);
+                const savedLocal = localStorage.getItem(localKey);
+                if (savedLocal) {
+                    try { applyProfileData(JSON.parse(savedLocal)); } catch (e) { }
+                }
+            }
+
+            // Listener en tiempo real para detectar cambios desde otros dispositivos
             profileUnsubscribe = db.collection('users').doc(uid).collection('macros').doc('profile')
                 .onSnapshot((doc) => {
                     if (doc.exists) {
@@ -220,7 +240,13 @@ const FOOD_DATABASE = [
                         applyProfileData(cloudProfile);
                         localStorage.setItem(localKey, JSON.stringify(cloudProfile));
                     }
-                }, err => console.warn("Firestore profile read fallback:", err));
+                }, err => console.warn("Firestore profile listener error:", err));
+        } else {
+            // Sin autenticación — usar localStorage como fallback
+            const savedLocal = localStorage.getItem(localKey);
+            if (savedLocal) {
+                try { applyProfileData(JSON.parse(savedLocal)); } catch (e) { }
+            }
         }
     }
 
@@ -240,35 +266,56 @@ const FOOD_DATABASE = [
     }
 
     // --- CARGA DE SEGUIMIENTO SEMANAL ---
-    function loadWeeklyData() {
+    async function loadWeeklyData() {
         buildWeeklyUI();
         const uid = getActiveUid();
         const localKey = 'gym_macros_weekly_' + (uid || 'guest');
-        const savedLocal = localStorage.getItem(localKey) || localStorage.getItem('gym_macros_weekly_guest');
-
-        if (savedLocal) {
-            try {
-                const data = JSON.parse(savedLocal);
-                renderWeeklyData(data);
-            } catch (e) { }
-        }
 
         if (weeklyUnsubscribe) weeklyUnsubscribe();
 
         if (uid && window.db) {
+            // Con usuario autenticado, Firestore es la fuente de verdad
+            try {
+                const doc = await db.collection('users').doc(uid).collection('macros').doc('weekly').get();
+                if (doc.exists) {
+                    const cloudData = doc.data();
+                    renderWeeklyData(cloudData);
+                    localStorage.setItem(localKey, JSON.stringify(cloudData));
+                } else {
+                    // No hay datos en la nube — subir datos locales si existen
+                    const savedLocal = localStorage.getItem(localKey);
+                    if (savedLocal) {
+                        try {
+                            const data = JSON.parse(savedLocal);
+                            renderWeeklyData(data);
+                            db.collection('users').doc(uid).collection('macros').doc('weekly').set(data)
+                                .catch(e => console.warn("Firestore weekly upload error:", e));
+                        } catch (e) { }
+                    }
+                }
+            } catch (err) {
+                console.warn("Firestore weekly load error, usando localStorage:", err);
+                const savedLocal = localStorage.getItem(localKey);
+                if (savedLocal) {
+                    try { renderWeeklyData(JSON.parse(savedLocal)); } catch (e) { }
+                }
+            }
+
+            // Listener en tiempo real para detectar cambios desde otros dispositivos
             weeklyUnsubscribe = db.collection('users').doc(uid).collection('macros').doc('weekly')
                 .onSnapshot((doc) => {
                     if (doc.exists) {
                         const cloudData = doc.data();
                         renderWeeklyData(cloudData);
                         localStorage.setItem(localKey, JSON.stringify(cloudData));
-                    } else if (savedLocal) {
-                        try {
-                            const data = JSON.parse(savedLocal);
-                            db.collection('users').doc(uid).collection('macros').doc('weekly').set(data);
-                        } catch (e) { }
                     }
-                }, err => console.warn("Firestore weekly read fallback:", err));
+                }, err => console.warn("Firestore weekly listener error:", err));
+        } else {
+            // Sin autenticación — usar localStorage como fallback
+            const savedLocal = localStorage.getItem(localKey);
+            if (savedLocal) {
+                try { renderWeeklyData(JSON.parse(savedLocal)); } catch (e) { }
+            }
         }
     }
 
@@ -637,13 +684,8 @@ const FOOD_DATABASE = [
         resultContainer.style.display = 'block';
     }
 
-    // Inicializar inmediatamente desde localStorage
-    loadMacroProfile();
-    loadWeeklyData();
-
-    // Sincronizar con Firestore cuando la auth esté lista
-    // Si authReady ya ocurrió antes de que este listener se registrara (race condition en móvil),
-    // cargamos los datos de inmediato sin esperar el evento.
+    // Cargar datos cuando la autenticación esté lista (Firestore como fuente de verdad)
+    // Con el setTimeout(0) en auth-guard.js, el evento siempre llega después del registro del listener
     if (window._authReady) {
         loadMacroProfile();
         loadWeeklyData();
@@ -651,7 +693,7 @@ const FOOD_DATABASE = [
         window.addEventListener('authReady', () => {
             loadMacroProfile();
             loadWeeklyData();
-        });
+        }, { once: true });
     }
 })();
 
@@ -672,32 +714,61 @@ const FOOD_DATABASE = [
     let records = [];
     let sleepUnsubscribe = null;
 
-    function loadRecords() {
+    async function loadRecords() {
         const uid = getActiveUid();
         const localKey = 'gym_sleep_records_' + (uid || 'guest');
-        const savedLocal = localStorage.getItem(localKey) || localStorage.getItem('gym_sleep_records_guest');
-
-        if (savedLocal) {
-            try {
-                records = JSON.parse(savedLocal) || [];
-                renderRecords();
-            } catch (e) { }
-        }
 
         if (sleepUnsubscribe) sleepUnsubscribe();
 
         if (uid && window.db) {
+            // Con usuario autenticado, Firestore es la fuente de verdad
+            try {
+                const doc = await db.collection('users').doc(uid).collection('sleep').doc('data').get();
+                if (doc.exists && doc.data().records) {
+                    records = doc.data().records;
+                    renderRecords();
+                    localStorage.setItem(localKey, JSON.stringify(records));
+                } else {
+                    // No hay datos en la nube — subir datos locales si existen
+                    const savedLocal = localStorage.getItem(localKey);
+                    if (savedLocal) {
+                        try {
+                            records = JSON.parse(savedLocal) || [];
+                            renderRecords();
+                            db.collection('users').doc(uid).collection('sleep').doc('data').set({ records })
+                                .catch(e => console.warn("Firestore sleep upload error:", e));
+                        } catch (e) { }
+                    }
+                }
+            } catch (err) {
+                console.warn("Firestore sleep load error, usando localStorage:", err);
+                const savedLocal = localStorage.getItem(localKey);
+                if (savedLocal) {
+                    try {
+                        records = JSON.parse(savedLocal) || [];
+                        renderRecords();
+                    } catch (e) { }
+                }
+            }
+
+            // Listener en tiempo real para detectar cambios desde otros dispositivos
             sleepUnsubscribe = db.collection('users').doc(uid).collection('sleep').doc('data')
                 .onSnapshot((doc) => {
                     if (doc.exists && doc.data().records) {
-                        const cloudRecords = doc.data().records;
-                        records = cloudRecords;
+                        records = doc.data().records;
                         renderRecords();
                         localStorage.setItem(localKey, JSON.stringify(records));
-                    } else if (savedLocal && records.length > 0) {
-                        db.collection('users').doc(uid).collection('sleep').doc('data').set({ records });
                     }
-                }, err => console.warn("Firestore sleep read fallback:", err));
+                }, err => console.warn("Firestore sleep listener error:", err));
+        } else {
+            // Sin autenticación — usar localStorage como fallback
+            const savedLocal = localStorage.getItem(localKey);
+            if (savedLocal) {
+                try {
+                    records = JSON.parse(savedLocal) || [];
+                    renderRecords();
+                } catch (e) { }
+            }
         }
     }
 
@@ -798,16 +869,13 @@ const FOOD_DATABASE = [
         renderRecords();
     });
 
-    // Cargar datos inmediatamente desde localStorage
-    loadRecords();
-
-    // Sincronizar con Firestore cuando la auth esté lista
+    // Cargar datos cuando la autenticación esté lista (Firestore como fuente de verdad)
     if (window._authReady) {
         loadRecords();
     } else {
         window.addEventListener('authReady', () => {
             loadRecords();
-        });
+        }, { once: true });
     }
 })();
 
@@ -822,34 +890,55 @@ const FOOD_DATABASE = [
     const days = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
     let routinesUnsubscribe = null;
 
-    function loadRoutine() {
+    async function loadRoutine() {
         const uid = getActiveUid();
         const localKey = 'gym_routines_' + (uid || 'guest');
-        const savedLocal = localStorage.getItem(localKey) || localStorage.getItem('gym_routines_guest');
-
-        if (savedLocal) {
-            try {
-                const routineData = JSON.parse(savedLocal);
-                renderRoutine(routineData);
-            } catch (e) { }
-        }
 
         if (routinesUnsubscribe) routinesUnsubscribe();
 
         if (uid && window.db) {
+            // Con usuario autenticado, Firestore es la fuente de verdad
+            try {
+                const doc = await db.collection('users').doc(uid).collection('routines').doc('data').get();
+                if (doc.exists) {
+                    const cloudRoutine = doc.data();
+                    renderRoutine(cloudRoutine);
+                    localStorage.setItem(localKey, JSON.stringify(cloudRoutine));
+                } else {
+                    // No hay datos en la nube — subir datos locales si existen
+                    const savedLocal = localStorage.getItem(localKey);
+                    if (savedLocal) {
+                        try {
+                            const routineData = JSON.parse(savedLocal);
+                            renderRoutine(routineData);
+                            db.collection('users').doc(uid).collection('routines').doc('data').set(routineData)
+                                .catch(e => console.warn("Firestore routine upload error:", e));
+                        } catch (e) { }
+                    }
+                }
+            } catch (err) {
+                console.warn("Firestore routine load error, usando localStorage:", err);
+                const savedLocal = localStorage.getItem(localKey);
+                if (savedLocal) {
+                    try { renderRoutine(JSON.parse(savedLocal)); } catch (e) { }
+                }
+            }
+
+            // Listener en tiempo real para detectar cambios desde otros dispositivos
             routinesUnsubscribe = db.collection('users').doc(uid).collection('routines').doc('data')
                 .onSnapshot((doc) => {
                     if (doc.exists) {
                         const cloudRoutine = doc.data();
                         renderRoutine(cloudRoutine);
                         localStorage.setItem(localKey, JSON.stringify(cloudRoutine));
-                    } else if (savedLocal) {
-                        try {
-                            const routineData = JSON.parse(savedLocal);
-                            db.collection('users').doc(uid).collection('routines').doc('data').set(routineData);
-                        } catch (e) { }
                     }
-                }, err => console.warn("Firestore routine read fallback:", err));
+                }, err => console.warn("Firestore routine listener error:", err));
+        } else {
+            // Sin autenticación — usar localStorage como fallback
+            const savedLocal = localStorage.getItem(localKey);
+            if (savedLocal) {
+                try { renderRoutine(JSON.parse(savedLocal)); } catch (e) { }
+            }
         }
     }
 
@@ -946,15 +1035,12 @@ const FOOD_DATABASE = [
         }
     }
 
-    // Cargar inmediatamente desde localStorage
-    loadRoutine();
-
-    // Sincronizar con Firestore cuando la auth esté lista
+    // Cargar datos cuando la autenticación esté lista (Firestore como fuente de verdad)
     if (window._authReady) {
         loadRoutine();
     } else {
         window.addEventListener('authReady', () => {
             loadRoutine();
-        });
+        }, { once: true });
     }
 })();

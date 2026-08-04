@@ -48,9 +48,12 @@ auth.onAuthStateChanged((user) => {
         window._authUser = { uid: user.uid };
         window._authReady = true; // Marcar que auth ya se resolvió (para scripts que se inicializaron tarde)
 
-        // Disparar un evento personalizado para indicar que el usuario está listo y Firebase Auth ha terminado de cargar
-        // Esto sirve para que los otros scripts sepan cuándo pueden empezar a cargar datos de la BD
-        const event = new CustomEvent('authReady', { detail: { uid: user.uid } });
-        window.dispatchEvent(event);
+        // Disparar el evento con setTimeout(0) para garantizar que todos los scripts
+        // de la página hayan registrado sus listeners antes de que el evento se dispare.
+        // Esto evita condiciones de carrera (race conditions), especialmente en móvil.
+        setTimeout(() => {
+            const event = new CustomEvent('authReady', { detail: { uid: user.uid } });
+            window.dispatchEvent(event);
+        }, 0);
     }
 });
