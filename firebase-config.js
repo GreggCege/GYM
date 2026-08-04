@@ -1,11 +1,12 @@
-// Firebase Credentials (from your setup)
+// Firebase Credentials — Proyecto: cege-gym
 const firebaseConfig = {
-    apiKey: "AIzaSyBrBEHenCIL35YjuI-RUEqLjpDkSafrnIc",
-    authDomain: "cg-gym.firebaseapp.com",
-    projectId: "cg-gym",
-    storageBucket: "cg-gym.firebasestorage.app",
-    messagingSenderId: "272466969199",
-    appId: "1:272466969199:web:2b9ab775572c05fe22039a"
+    apiKey: "AIzaSyB03U_05BT-RHKOpaZ28DEn8m-9sSlbhMM",
+    authDomain: "cege-gym.firebaseapp.com",
+    projectId: "cege-gym",
+    storageBucket: "cege-gym.firebasestorage.app",
+    messagingSenderId: "634485096385",
+    appId: "1:634485096385:web:a0bf71303451ffb792f940",
+    measurementId: "G-1276P7W7MF"
 };
 
 // Inicializar Firebase (Solo si no se ha inicializado ya)

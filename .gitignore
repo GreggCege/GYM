@@ -1,0 +1,39 @@
+# Dependencias de Node (node_modules)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Archivos de entorno y variables secretas / claves API
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+serviceAccountKey.json
+config.private.json
+*.pem
+*.key
+
+# Carpetas de compilación y caché
+dist/
+build/
+.cache/
+.firebase/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Configuración local de editores e IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
