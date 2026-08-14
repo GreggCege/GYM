@@ -1334,3 +1334,169 @@ h1 {
         gap: .6rem;
     }
 }
+
+/* ============================================================ */
+/* ===============  SELECTOR DE EJERCICIOS  =================== */
+/* ============================================================ */
+.exercise-selector-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.exercise-search-input {
+    width: 100%;
+    background: rgba(17, 19, 24, 0.85) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 8px !important;
+    padding: 0.75rem 1rem !important;
+    color: var(--text-main) !important;
+    font-size: 0.95rem !important;
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s !important;
+}
+
+.exercise-search-input:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 2px var(--primary-glow) !important;
+    outline: none;
+}
+
+.exercise-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: var(--bg-dark);
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    margin-top: 6px;
+    max-height: min(60vh, 380px);
+    overflow-y: auto;
+    z-index: 200;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .65);
+    animation: fadeIn .2s ease-out;
+}
+
+.exercise-dropdown.visible {
+    display: block;
+}
+
+.exercise-dropdown-cat {
+    padding: .5rem .75rem;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    background: rgba(62, 207, 142, .06);
+    border-bottom: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.exercise-dropdown-item {
+    padding: .65rem .75rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    border-bottom: 1px solid var(--glass-border);
+    transition: background .15s;
+}
+
+.exercise-dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.exercise-dropdown-item:hover {
+    background: rgba(62, 207, 142, .12);
+}
+
+.exercise-item-name {
+    font-size: .9rem;
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+.exercise-item-info {
+    font-size: .75rem;
+    color: var(--text-muted);
+}
+
+.exercise-dropdown::-webkit-scrollbar {
+    width: 5px;
+}
+
+.exercise-dropdown::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.exercise-dropdown::-webkit-scrollbar-thumb {
+    background-color: rgba(62, 207, 142, .25);
+    border-radius: 6px;
+}
+
+.exercise-dropdown::-webkit-scrollbar-thumb:hover {
+    background-color: var(--primary);
+}
+
+/* ── Selector de Idioma Flotante ── */
+.lang-switcher {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    gap: 4px;
+    background: rgba(24, 27, 34, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 4px 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lang-switcher:hover {
+    border-color: rgba(62, 207, 142, 0.3);
+    box-shadow: 0 8px 28px rgba(62, 207, 142, 0.15);
+}
+
+.lang-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 0.5px;
+}
+
+.lang-btn:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.lang-btn.active {
+    background: var(--primary);
+    color: #111318;
+    box-shadow: 0 2px 10px var(--primary-glow);
+}
+
+@media (max-width: 600px) {
+    .lang-switcher {
+        top: 12px;
+        right: 12px;
+        padding: 3px 5px;
+    }
+    .lang-btn {
+        padding: 4px 9px;
+        font-size: 0.75rem;
+    }
+}
+

@@ -4,47 +4,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Descanso - Gym</title>
+    <title data-i18n="rest.title">Descanso - Gym</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <script src="i18n.js"></script>
 </head>
 
 <body>
     <div class="container">
-        <h1>🛌 Descanso</h1>
+        <h1 data-i18n="rest.title">🛌 Descanso</h1>
         <div style="text-align: center; margin-bottom: 2rem;">
-            <a href="index.html" class="menu-item" style="padding: 0.8rem 1.5rem; font-size: 0.9rem;">🔙 Volver al Menú
-                Principal</a>
+            <a href="index.html" class="menu-item" style="padding: 0.8rem 1.5rem; font-size: 0.9rem;" data-i18n="nav.back_menu">🔙 Volver al Menú Principal</a>
         </div>
         <main class="content">
             <section class="card" style="width: 100%; max-width: 600px; margin: 0 auto;">
-                <h2>Registro Diario de Sueño</h2>
-                <p>Ingresa a qué hora te dormiste y a qué hora te levantaste para sumar y visualizar el total de tus
-                    horas de descanso.</p>
+                <h2 data-i18n="rest.card.title">Registro Diario de Sueño</h2>
+                <p data-i18n="rest.card.desc">Ingresa a qué hora te dormiste y a qué hora te levantaste para sumar y visualizar el total de tus horas de descanso.</p>
 
                 <!-- Formulario de captura controlado por JS -->
                 <form id="sleepForm">
                     <div class="form-group">
-                        <label for="sleepDate">Fecha del registro:</label>
+                        <label for="sleepDate" data-i18n="rest.label.date">Fecha del registro:</label>
                         <input type="date" id="sleepDate" required>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                         <div class="form-group">
-                            <label for="sleepTime">Dormí a las:</label>
+                            <label for="sleepTime" data-i18n="rest.label.sleep_time">Dormí a las:</label>
                             <input type="time" id="sleepTime" required>
                         </div>
                         <div class="form-group">
-                            <label for="wakeTime">Desperté a las:</label>
+                            <label for="wakeTime" data-i18n="rest.label.wake_time">Desperté a las:</label>
                             <input type="time" id="wakeTime" required>
                         </div>
                     </div>
 
-                    <button type="submit" class="menu-item btn-submit">Registrar Sueño Hoy</button>
+                    <button type="submit" class="menu-item btn-submit" data-i18n="rest.btn.submit">Registrar Sueño Hoy</button>
                 </form>
 
                 <!-- Contenedor dinámico de historial -->
                 <div class="log-container">
-                    <h3 style="color: var(--text-main); margin-bottom: 1.5rem; font-size: 1.4rem; text-align: center;">
+                    <h3 style="color: var(--text-main); margin-bottom: 1.5rem; font-size: 1.4rem; text-align: center;" data-i18n="rest.history.title">
                         Tu Historial de Descanso</h3>
                     <div id="sleepRecords"></div>
                 </div>
@@ -63,4 +62,4 @@
     <script src="app.js"></script>
 </body>
 
-</html>
+</html>

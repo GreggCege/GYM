@@ -12,6 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let isLoginMode = true;
 
+    const updateSubmitButtonText = () => {
+        if (isLoginMode) {
+            btnSubmit.textContent = (window.i18n && window.i18n.t('login.btn.login')) || 'Entrar';
+        } else {
+            btnSubmit.textContent = (window.i18n && window.i18n.t('login.btn.register')) || 'Crear Cuenta';
+        }
+    };
+
     // Cambiar entre Pestañas de Login / Registro
     tabLogin.addEventListener('click', () => {
         isLoginMode = true;
@@ -19,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tabRegister.classList.remove('active');
         usernameGroup.style.display = 'none';
         usernameInput.removeAttribute('required');
-        btnSubmit.textContent = 'Entrar';
+        updateSubmitButtonText();
         errorMsg.textContent = '';
     });
 
@@ -29,8 +37,12 @@ document.addEventListener('DOMContentLoaded', () => {
         tabLogin.classList.remove('active');
         usernameGroup.style.display = 'block';
         usernameInput.setAttribute('required', 'true');
-        btnSubmit.textContent = 'Crear Cuenta';
+        updateSubmitButtonText();
         errorMsg.textContent = '';
+    });
+
+    window.addEventListener('languageChanged', () => {
+        updateSubmitButtonText();
     });
 
     // Revelar / Ocultar Contraseña
@@ -84,22 +96,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function mostrarError(errorCode) {
         let mensaje = "Ocurrió un error. Intenta de nuevo.";
+        const getT = (key, fallback) => (window.i18n ? window.i18n.t(key, fallback) : fallback);
+
         switch (errorCode) {
             case 'auth/invalid-email':
-                mensaje = "El correo electrónico no es válido.";
+                mensaje = getT('login.err.invalid_email', 'El correo electrónico no es válido.');
                 break;
             case 'auth/user-not-found':
             case 'auth/wrong-password':
             case 'auth/invalid-credential':
-                mensaje = "Correo o contraseña incorrectos.";
+                mensaje = getT('login.err.wrong_password', 'Correo o contraseña incorrectos.');
                 break;
             case 'auth/email-already-in-use':
-                mensaje = "Ya existe una cuenta con este correo.";
+                mensaje = getT('login.err.email_in_use', 'Ya existe una cuenta registrada con este correo.');
                 break;
             case 'auth/weak-password':
-                mensaje = "La contraseña debe tener al menos 6 caracteres.";
+                mensaje = getT('login.err.weak_password', 'La contraseña debe tener al menos 6 caracteres.');
                 break;
         }
         errorMsg.textContent = mensaje;
     }
 });
+

@@ -4,116 +4,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entrenamientos - Gym</title>
+    <title data-i18n="workouts.title">Entrenamientos - Gym</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <script src="i18n.js"></script>
     <!-- SortableJS para drag & drop -->
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 </head>
 
 <body>
     <div class="container container-large">
-        <h1>💪 Entrenamientos</h1>
+        <h1 data-i18n="workouts.title">💪 Entrenamientos</h1>
         <div style="text-align: center; margin-bottom: 2rem;">
-            <a href="index.html" class="menu-item" style="padding: 0.8rem 1.5rem; font-size: 0.9rem;">Volver al Menú
-                Principal</a>
+            <a href="index.html" class="menu-item" style="padding: 0.8rem 1.5rem; font-size: 0.9rem;" data-i18n="nav.back_menu">🔙 Volver al Menú Principal</a>
         </div>
 
         <main class="content-split">
             <!-- Sección de Ejercicios -->
             <section class="card section-ejercicios" id="ejercicios">
-                <h2>Ejercicios</h2>
-                <p style="margin-bottom: 1.5rem;">Selecciona el día y agrega ejercicios a tu rutina.</p>
-                <div class="exercise-list" id="exercise-list">
-                    <!-- Ejercicio 1 -->
-                    <div class="exercise-card">
-                        <div class="exercise-info">
-                            <strong>Press Banca</strong> (Pecho)
-                        </div>
-                        <div class="exercise-actions">
-                            <select class="day-select">
-                                <option value="lunes">Lunes</option>
-                                <option value="martes">Martes</option>
-                                <option value="miercoles">Miércoles</option>
-                                <option value="jueves">Jueves</option>
-                                <option value="viernes">Viernes</option>
-                                <option value="sabado">Sábado</option>
-                                <option value="domingo">Domingo</option>
-                            </select>
-                            <button class="btn-add" data-name="Press Banca (Pecho)">Añadir</button>
-                        </div>
+                <h2 data-i18n="workouts.sec.exercises">Ejercicios</h2>
+                <p style="margin-bottom: 1.5rem;" data-i18n="workouts.sec.exercises_desc">Selecciona el día y agrega ejercicios a tu rutina.</p>
+
+                <div class="add-exercise-control" style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;">
+                        <label for="add-exercise-day-select" style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);" data-i18n="workouts.label.day">Día:</label>
+                        <select id="add-exercise-day-select" class="day-select" style="padding: 0.6rem 1rem; border-radius: 8px; background: rgba(17, 19, 24, 0.7); border: 1px solid var(--glass-border); color: var(--text-main); font-weight: 600; cursor: pointer;">
+                            <option value="lunes" data-i18n="day.lunes">Lunes</option>
+                            <option value="martes" data-i18n="day.martes">Martes</option>
+                            <option value="miercoles" data-i18n="day.miercoles">Miércoles</option>
+                            <option value="jueves" data-i18n="day.jueves">Jueves</option>
+                            <option value="viernes" data-i18n="day.viernes">Viernes</option>
+                            <option value="sabado" data-i18n="day.sabado">Sábado</option>
+                            <option value="domingo" data-i18n="day.domingo">Domingo</option>
+                        </select>
+                        <button type="button" id="btn-toggle-add-exercise" class="menu-item btn-submit" style="margin: 0; padding: 0.6rem 1.2rem; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.4rem;" data-i18n="workouts.btn.add_exercise">
+                            ➕ Agregar ejercicio
+                        </button>
                     </div>
-                    <!-- Ejercicio 2 -->
-                    <div class="exercise-card">
-                        <div class="exercise-info">
-                            <strong>Peso Muerto</strong> (Femoral)
-                        </div>
-                        <div class="exercise-actions">
-                            <select class="day-select">
-                                <option value="lunes">Lunes</option>
-                                <option value="martes">Martes</option>
-                                <option value="miercoles">Miércoles</option>
-                                <option value="jueves">Jueves</option>
-                                <option value="viernes">Viernes</option>
-                                <option value="sabado">Sábado</option>
-                                <option value="domingo">Domingo</option>
-                            </select>
-                            <button class="btn-add" data-name="Peso Muerto (Femoral)">Añadir</button>
-                        </div>
-                    </div>
-                    <!-- Ejercicio 3 -->
-                    <div class="exercise-card">
-                        <div class="exercise-info">
-                            <strong>Sentadilla</strong> (Cuádriceps)
-                        </div>
-                        <div class="exercise-actions">
-                            <select class="day-select">
-                                <option value="lunes">Lunes</option>
-                                <option value="martes">Martes</option>
-                                <option value="miercoles">Miércoles</option>
-                                <option value="jueves">Jueves</option>
-                                <option value="viernes">Viernes</option>
-                                <option value="sabado">Sábado</option>
-                                <option value="domingo">Domingo</option>
-                            </select>
-                            <button class="btn-add" data-name="Sentadilla (Cuádriceps)">Añadir</button>
-                        </div>
+
+                    <div id="exercise-selector-wrap" class="exercise-selector-wrap" style="display: none; margin-top: 0.5rem;">
+                        <input type="text" id="exercise-search-input" class="exercise-search-input" placeholder="Buscar ejercicio en la base de datos..." data-i18n-placeholder="workouts.search_placeholder" autocomplete="off">
+                        <div id="exercise-dropdown" class="exercise-dropdown"></div>
                     </div>
                 </div>
+
+                <div class="exercise-list" id="exercise-list"></div>
             </section>
 
             <!-- Sección de Mi Rutina -->
             <section class="card section-rutina" id="mi-rutina">
-                <h2>Mi Rutina</h2>
-                <p style="margin-bottom: 1.5rem;">Puedes arrastrar para acomodarlos o eliminarlos.</p>
+                <h2 data-i18n="workouts.sec.routine">Mi Rutina</h2>
+                <p style="margin-bottom: 1.5rem;" data-i18n="workouts.sec.routine_desc">Puedes arrastrar para acomodarlos o eliminarlos.</p>
                 <div class="days-grid">
                     <div class="day-column">
-                        <h3>Lunes</h3>
+                        <h3 data-i18n="day.lunes">Lunes</h3>
                         <div class="routine-list" id="list-lunes"></div>
                     </div>
                     <div class="day-column">
-                        <h3>Martes</h3>
+                        <h3 data-i18n="day.martes">Martes</h3>
                         <div class="routine-list" id="list-martes"></div>
                     </div>
                     <div class="day-column">
-                        <h3>Miércoles</h3>
+                        <h3 data-i18n="day.miercoles">Miércoles</h3>
                         <div class="routine-list" id="list-miercoles"></div>
                     </div>
                     <div class="day-column">
-                        <h3>Jueves</h3>
+                        <h3 data-i18n="day.jueves">Jueves</h3>
                         <div class="routine-list" id="list-jueves"></div>
                     </div>
                     <div class="day-column">
-                        <h3>Viernes</h3>
+                        <h3 data-i18n="day.viernes">Viernes</h3>
                         <div class="routine-list" id="list-viernes"></div>
                     </div>
                     <div class="day-column">
-                        <h3>Sábado</h3>
+                        <h3 data-i18n="day.sabado">Sábado</h3>
                         <div class="routine-list" id="list-sabado"></div>
                     </div>
                     <div class="day-column day-domingo">
-                        <h3>Domingo</h3>
-                        <div class="rest-recommendation">Recomedación: Día de descanso activo o total. 🛌</div>
+                        <h3 data-i18n="day.domingo">Domingo</h3>
+                        <div class="rest-recommendation" data-i18n="workouts.sunday_rest">Recomendación: Día de descanso activo o total. 🛌</div>
                         <div class="routine-list" id="list-domingo"></div>
                     </div>
                 </div>
@@ -130,4 +99,4 @@
     <script src="app.js"></script>
 </body>
 
-</html>
+</html>

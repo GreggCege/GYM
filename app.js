@@ -126,16 +126,20 @@ const FOOD_DATABASE = [
         if (tabsContainer) tabsContainer.innerHTML = '';
         daysContainer.innerHTML = '';
 
+        const getT = (key, fallback) => (window.i18n ? window.i18n.t(key, fallback) : fallback);
+
         daysOfWeek.forEach((day, index) => {
             const dayId = day.toLowerCase().replace('é', 'e').replace('á', 'a');
+            const dayNameTranslated = getT('day.' + dayId, day);
 
             // --- Generar Pestaña ---
             if (tabsContainer) {
                 const tabBtn = document.createElement('button');
                 tabBtn.type = 'button';
                 tabBtn.className = 'day-tab-btn ' + (index === initialDayIndex ? 'active' : '');
-                tabBtn.textContent = day;
+                tabBtn.textContent = dayNameTranslated;
                 tabBtn.setAttribute('data-target', dayId);
+                tabBtn.setAttribute('data-i18n', 'day.' + dayId);
                 tabsContainer.appendChild(tabBtn);
 
                 tabBtn.addEventListener('click', () => {
@@ -155,26 +159,26 @@ const FOOD_DATABASE = [
 
             dayCard.innerHTML = `
                 <div class="day-header">
-                    <h3>${day}</h3>
+                    <h3 data-i18n="day.${dayId}">${dayNameTranslated}</h3>
                     <button type="button" class="btn-add-meal" data-day="${dayId}" title="Añadir comida">+</button>
                 </div>
                 <div class="table-responsive-container">
                     <div class="meals-table-header">
-                        <div class="col-alimento">Alimento</div>
+                        <div class="col-alimento" data-i18n="meals.modal.custom_name">Alimento</div>
                         <div class="meal-header-macros">
-                            <div>Cantidad</div>
-                            <div style="grid-column: span 2;">Unidad</div>
+                            <div data-i18n="meals.modal.quantity">Cantidad</div>
+                            <div style="grid-column: span 2;" data-i18n="meals.modal.portion">Unidad</div>
                             <div>kcal</div>
-                            <div>Proteína</div>
-                            <div>Carbohidratos</div>
-                            <div>Grasas</div>
-                            <div>Eliminar</div>
+                            <div data-i18n="meals.macro.protein">Proteína</div>
+                            <div data-i18n="meals.macro.carb">Carbohidratos</div>
+                            <div data-i18n="meals.macro.fat">Grasas</div>
+                            <div data-i18n="workouts.btn.delete">Eliminar</div>
                         </div>
                     </div>
                     <div class="meals-list" id="meals-${dayId}"></div>
                 </div>
                 <div class="day-totals">
-                    <h4>Total del día:</h4>
+                    <h4 data-i18n="meals.tracker.total_day">Total del día:</h4>
                     <div class="macro-totals">
                         <div><span id="total-cal-${dayId}" class="val">0</span> <small>kcal</small></div>
                         <div><span id="total-pro-${dayId}" class="val">0</span> <small>Pro</small></div>
@@ -196,6 +200,11 @@ const FOOD_DATABASE = [
     }
 
     buildWeeklyUI();
+
+    window.addEventListener('languageChanged', () => {
+        if (window.i18n) window.i18n.updatePage();
+    });
+
 
     // --- CARGA DE PERFIL DE MACROS ---
     async function loadMacroProfile() {
@@ -816,12 +825,20 @@ const FOOD_DATABASE = [
         if (!sleepRecords) return;
         sleepRecords.innerHTML = '';
 
+        const getT = (key, fallback) => (window.i18n ? window.i18n.t(key, fallback) : fallback);
+        const currentLang = window.i18n ? window.i18n.getLang() : 'es';
+
         if (records.length === 0) {
-            sleepRecords.innerHTML = '<p style="color: var(--text-muted); text-align: center;">No has registrado tus horas de sueño. ¡Empieza hoy!</p>';
+            const noRecordsText = getT('rest.no_records', 'Aún no tienes registros de sueño. ¡Empieza hoy!');
+            sleepRecords.innerHTML = `<p style="color: var(--text-muted); text-align: center;">${noRecordsText}</p>`;
             return;
         }
 
         const sortedRecords = [...records].sort((a, b) => new Date(b.date) - new Date(a.date));
+        const locale = currentLang === 'en' ? 'en-US' : 'es-ES';
+        const sleptLabel = currentLang === 'en' ? 'Slept:' : 'Se durmió:';
+        const wokeLabel = currentLang === 'en' ? 'Woke up:' : 'Se despertó:';
+        const deleteLabel = getT('workouts.btn.delete', 'Eliminar');
 
         sortedRecords.forEach((record) => {
             const item = document.createElement('div');
@@ -829,17 +846,17 @@ const FOOD_DATABASE = [
 
             const recordDate = new Date(record.date);
             recordDate.setMinutes(recordDate.getMinutes() + recordDate.getTimezoneOffset());
-            const dateString = recordDate.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const dateString = recordDate.toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
             item.innerHTML = `
                 <div style="flex: 1;">
                     <div style="font-size: 0.9rem; color: var(--text-muted); text-transform: capitalize; margin-bottom: 5px;">${dateString}</div>
-                    <div style="font-size: 1rem;">Se durmió: <b>${record.sleepTime}</b> - Se despertó: <b>${record.wakeTime}</b></div>
+                    <div style="font-size: 1rem;">${sleptLabel} <b>${record.sleepTime}</b> - ${wokeLabel} <b>${record.wakeTime}</b></div>
                 </div>
                 <div style="text-align: right; margin-left: 1rem;">
                     <strong>${record.hours}h</strong>
                     <br>
-                    <button type="button" class="delete-btn" style="margin-top: 8px;">Eliminar</button>
+                    <button type="button" class="delete-btn" style="margin-top: 8px;">${deleteLabel}</button>
                 </div>
             `;
 
@@ -850,6 +867,10 @@ const FOOD_DATABASE = [
             sleepRecords.appendChild(item);
         });
     }
+
+    window.addEventListener('languageChanged', () => {
+        renderRecords();
+    });
 
     function deleteRecord(dateToMatch) {
         records = records.filter(record => record.date !== dateToMatch);
@@ -866,7 +887,10 @@ const FOOD_DATABASE = [
 
         const existingIndex = records.findIndex(r => r.date === date);
         if (existingIndex !== -1) {
-            alert("Ya tienes un registro en esta fecha. Bórralo si deseas reemplazarlo.");
+            const alertMsg = (window.i18n && window.i18n.getLang() === 'en')
+                ? "You already have a log for this date. Delete it if you wish to replace it."
+                : "Ya tienes un registro en esta fecha. Bórralo si deseas reemplazarlo.";
+            alert(alertMsg);
             return;
         }
 
@@ -888,6 +912,67 @@ const FOOD_DATABASE = [
 })();
 
 
+
+// ============================================================
+// ======== BASE DE DATOS DE EJERCICIOS (ENTRENAMIENTOS) =======
+// ============================================================
+const EXERCISE_DATABASE = [
+    // Pecho
+    { cat: 'Pecho', name: 'Press Banca con Barra', info: 'Empuje · Pecho mayor' },
+    { cat: 'Pecho', name: 'Press Inclinado con Mancuernas', info: 'Empuje · Pecho superior' },
+    { cat: 'Pecho', name: 'Press Declinado', info: 'Empuje · Pecho inferior' },
+    { cat: 'Pecho', name: 'Aperturas con Mancuernas', info: 'Aislamiento · Pecho' },
+    { cat: 'Pecho', name: 'Cruce de Poleas (Crossover)', info: 'Aislamiento · Pecho' },
+    { cat: 'Pecho', name: 'Fondos en Paralelas (Dips)', info: 'Empuje · Pecho / Tríceps' },
+    { cat: 'Pecho', name: 'Flexiones (Push-ups)', info: 'Peso corporal · Pecho' },
+
+    // Espalda
+    { cat: 'Espalda', name: 'Dominadas (Pull-ups)', info: 'Tracción · Dorsal ancho' },
+    { cat: 'Espalda', name: 'Jalón al Pecho en Polea', info: 'Tracción · Dorsal ancho' },
+    { cat: 'Espalda', name: 'Remo con Barra', info: 'Tracción · Espalda media' },
+    { cat: 'Espalda', name: 'Remo con Mancuerna a una Mano', info: 'Tracción · Dorsal' },
+    { cat: 'Espalda', name: 'Remo Gironda (Polea Baja)', info: 'Tracción · Espalda media' },
+    { cat: 'Espalda', name: 'Peso Muerto Convencional', info: 'Multiarticular · Cadena posterior' },
+    { cat: 'Espalda', name: 'Pullover en Polea Alta', info: 'Aislamiento · Dorsal' },
+
+    // Piernas
+    { cat: 'Piernas', name: 'Sentadilla Libre con Barra', info: 'Empuje · Cuádriceps / Glúteo' },
+    { cat: 'Piernas', name: 'Prensa de Piernas (Leg Press)', info: 'Empuje · Cuádriceps' },
+    { cat: 'Piernas', name: 'Extensión de Cuádriceps', info: 'Aislamiento · Cuádriceps' },
+    { cat: 'Piernas', name: 'Peso Muerto Rumano', info: 'Tracción · Isquiotibiales / Glúteo' },
+    { cat: 'Piernas', name: 'Curl Femoral Tumbado', info: 'Aislamiento · Isquiotibiales' },
+    { cat: 'Piernas', name: 'Curl Femoral Sentado', info: 'Aislamiento · Isquiotibiales' },
+    { cat: 'Piernas', name: 'Zancadas con Mancuernas (Lunges)', info: 'Unilateral · Cuádriceps / Glúteo' },
+    { cat: 'Piernas', name: 'Hip Thrust con Barra', info: 'Empuje · Glúteo mayor' },
+    { cat: 'Piernas', name: 'Elevación de Talones (Gemelos)', info: 'Aislamiento · Pantorrillas' },
+
+    // Hombros
+    { cat: 'Hombros', name: 'Press Militar con Barra', info: 'Empuje · Deltoides anterior' },
+    { cat: 'Hombros', name: 'Press de Hombros con Mancuernas', info: 'Empuje · Deltoides anterior/medio' },
+    { cat: 'Hombros', name: 'Elevaciones Laterales con Mancuernas', info: 'Aislamiento · Deltoides lateral' },
+    { cat: 'Hombros', name: 'Elevaciones Laterales en Polea', info: 'Aislamiento · Deltoides lateral' },
+    { cat: 'Hombros', name: 'Pájaros con Mancuernas', info: 'Aislamiento · Deltoides posterior' },
+    { cat: 'Hombros', name: 'Face Pull en Polea', info: 'Tracción · Deltoides posterior' },
+
+    // Bíceps
+    { cat: 'Bíceps', name: 'Curl de Bíceps con Barra Z', info: 'Aislamiento · Bíceps' },
+    { cat: 'Bíceps', name: 'Curl de Bíceps con Mancuernas', info: 'Aislamiento · Bíceps' },
+    { cat: 'Bíceps', name: 'Curl Martillo (Hammer Curl)', info: 'Aislamiento · Braquial' },
+    { cat: 'Bíceps', name: 'Curl Predicador (Scott)', info: 'Aislamiento · Bíceps' },
+
+    // Tríceps
+    { cat: 'Tríceps', name: 'Extensiones de Tríceps en Polea con Cuerda', info: 'Aislamiento · Tríceps' },
+    { cat: 'Tríceps', name: 'Press Francés con Barra Z', info: 'Aislamiento · Tríceps' },
+    { cat: 'Tríceps', name: 'Extensión Copita sobre la Cabeza', info: 'Aislamiento · Tríceps' },
+    { cat: 'Tríceps', name: 'Fondos entre Bancos', info: 'Peso corporal · Tríceps' },
+
+    // Abdomen / Core
+    { cat: 'Abdomen', name: 'Crunch Abdominal en Polea', info: 'Flexión · Recto abdominal' },
+    { cat: 'Abdomen', name: 'Elevación de Piernas Colgado', info: 'Flexión · Abdomen inferior' },
+    { cat: 'Abdomen', name: 'Plancha Abdominal (Plank)', info: 'Isométrico · Core' },
+    { cat: 'Abdomen', name: 'Rueda Abdominal (Ab Wheel)', info: 'Anti-extensión · Core' }
+];
+
 // ============================================================
 // ===============  SECCIÓN: ENTRENAMIENTOS  ===================
 // ============================================================
@@ -897,6 +982,91 @@ const FOOD_DATABASE = [
 
     const days = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
     let routinesUnsubscribe = null;
+
+    // --- LÓGICA DEL SELECTOR DE EJERCICIOS (DESPLEGABLE CON BUSCADOR) ---
+    const btnToggleAdd = document.getElementById('btn-toggle-add-exercise');
+    const selectorWrap = document.getElementById('exercise-selector-wrap');
+    const searchInput = document.getElementById('exercise-search-input');
+    const dropdown = document.getElementById('exercise-dropdown');
+    const daySelect = document.getElementById('add-exercise-day-select');
+
+    if (btnToggleAdd && selectorWrap && searchInput && dropdown && daySelect) {
+        btnToggleAdd.addEventListener('click', () => {
+            const isHidden = selectorWrap.style.display === 'none' || !selectorWrap.style.display;
+            if (isHidden) {
+                selectorWrap.style.display = 'block';
+                searchInput.focus();
+                renderExerciseDropdown(searchInput.value);
+            } else {
+                selectorWrap.style.display = 'none';
+                dropdown.classList.remove('visible');
+            }
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            renderExerciseDropdown(e.target.value);
+        });
+
+        searchInput.addEventListener('focus', () => {
+            renderExerciseDropdown(searchInput.value);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!selectorWrap.contains(e.target) && e.target !== btnToggleAdd) {
+                dropdown.classList.remove('visible');
+            }
+        });
+
+        function renderExerciseDropdown(query) {
+            dropdown.innerHTML = '';
+            const q = (query || '').trim().toLowerCase();
+
+            const matches = EXERCISE_DATABASE.filter(ex =>
+                !q || ex.name.toLowerCase().includes(q) || ex.cat.toLowerCase().includes(q) || (ex.info && ex.info.toLowerCase().includes(q))
+            );
+
+            if (matches.length === 0) {
+                dropdown.classList.remove('visible');
+                return;
+            }
+
+            const catMap = {
+                'Pecho': { es: 'Pecho', en: 'Chest' },
+                'Espalda': { es: 'Espalda', en: 'Back' },
+                'Piernas': { es: 'Piernas', en: 'Legs' },
+                'Hombros': { es: 'Hombros', en: 'Shoulders' },
+                'Bíceps': { es: 'Bíceps', en: 'Biceps' },
+                'Tríceps': { es: 'Tríceps', en: 'Triceps' },
+                'Abdomen': { es: 'Abdomen', en: 'Abs / Core' }
+            };
+
+            let currentCat = '';
+            matches.forEach(exercise => {
+                if (exercise.cat !== currentCat) {
+                    currentCat = exercise.cat;
+                    const catLabel = document.createElement('div');
+                    catLabel.className = 'exercise-dropdown-cat';
+                    const currentLang = window.i18n ? window.i18n.getLang() : 'es';
+                    catLabel.textContent = (catMap[currentCat] && catMap[currentCat][currentLang]) || currentCat;
+                    dropdown.appendChild(catLabel);
+                }
+
+                const opt = document.createElement('div');
+                opt.className = 'exercise-dropdown-item';
+                opt.innerHTML = `<span class="exercise-item-name">${exercise.name}</span><span class="exercise-item-info">${exercise.info || ''}</span>`;
+                opt.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    const selectedDay = daySelect.value;
+                    // Agregar el ejercicio al día seleccionado (sin guardar rutina en BD por ahora)
+                    addExerciseToRoutine(`${exercise.name} (${exercise.cat})`, selectedDay, false);
+                    searchInput.value = '';
+                    dropdown.classList.remove('visible');
+                });
+                dropdown.appendChild(opt);
+            });
+            dropdown.classList.add('visible');
+        }
+    }
 
     async function loadRoutine() {
         const uid = getActiveUid();
