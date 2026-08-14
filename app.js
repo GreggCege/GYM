@@ -15,72 +15,86 @@ function getActiveUid() {
 // ==========  BASE DE DATOS DE ALIMENTOS (por 100g)  =========
 // ============================================================
 const FOOD_DATABASE = [
-    // Proteínas
-    { cat: 'Proteínas', name: 'Pechuga de pollo (cruda)', kcal: 120, pro: 22.5, car: 0, fat: 2.6, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
-    { cat: 'Proteínas', name: 'Pechuga de pollo (cocida)', kcal: 165, pro: 31.0, car: 0, fat: 3.6, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
-    { cat: 'Proteínas', name: 'Res magra 90/10 (cruda)', kcal: 176, pro: 20.0, car: 0, fat: 10.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
-    { cat: 'Proteínas', name: 'Res magra 90/10 (cocida)', kcal: 217, pro: 26.0, car: 0, fat: 12.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
-    { cat: 'Proteínas', name: 'Carne molida 85/15 (cruda)', kcal: 215, pro: 18.6, car: 0, fat: 15.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'porción (150 g)', grams: 150 }] },
-    { cat: 'Proteínas', name: 'Carne molida 85/15 (cocida)', kcal: 250, pro: 26.0, car: 0, fat: 17.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'porción (150 g)', grams: 150 }] },
-    { cat: 'Proteínas', name: 'Lomo de cerdo (crudo)', kcal: 143, pro: 21.0, car: 0, fat: 5.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
-    { cat: 'Proteínas', name: 'Atún en agua (escurrido)', kcal: 116, pro: 26.0, car: 0, fat: 1.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'lata escurrida (130 g)', grams: 130 }] },
-    { cat: 'Proteínas', name: 'Salmón (crudo)', kcal: 208, pro: 20.0, car: 0, fat: 13.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (150 g)', grams: 150 }] },
-    { cat: 'Proteínas', name: 'Tilapia (cruda)', kcal: 96, pro: 20.0, car: 0, fat: 1.7, portions: [{ label: 'gramos', grams: 1 }, { label: 'filete (120 g)', grams: 120 }] },
-    { cat: 'Proteínas', name: 'Camarón (cocido)', kcal: 99, pro: 24.0, car: 0.2, fat: 0.3, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza (15 g)', grams: 15 }] },
-    { cat: 'Proteínas', name: 'Jamón de pavo', kcal: 104, pro: 18.0, car: 3.0, fat: 2.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'rebanada (25 g)', grams: 25 }] },
-    { cat: 'Proteínas', name: 'Chorizo (crudo)', kcal: 455, pro: 24.0, car: 2.0, fat: 38.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza (50 g)', grams: 50 }] },
-    { cat: 'Proteínas', name: 'Huevo entero (crudo)', kcal: 143, pro: 12.6, car: 0.7, fat: 9.5, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza (50 g)', grams: 50 }] },
-    { cat: 'Proteínas', name: 'Clara de huevo (cruda)', kcal: 52, pro: 11.0, car: 0.7, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'clara/pieza (33 g)', grams: 33 }] },
+    // Proteínas / Protein
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Pechuga de pollo (cruda)', name_en: 'Chicken breast (raw)', kcal: 120, pro: 22.5, car: 0, fat: 2.6, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'filete (150 g)', label_en: 'fillet (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Pechuga de pollo (cocida)', name_en: 'Chicken breast (cooked)', kcal: 165, pro: 31.0, car: 0, fat: 3.6, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'filete (150 g)', label_en: 'fillet (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Res magra 90/10 (cruda)', name_en: 'Lean beef 90/10 (raw)', kcal: 176, pro: 20.0, car: 0, fat: 10.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'filete (150 g)', label_en: 'steak (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Res magra 90/10 (cocida)', name_en: 'Lean beef 90/10 (cooked)', kcal: 217, pro: 26.0, car: 0, fat: 12.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'filete (150 g)', label_en: 'steak (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Carne molida 85/15 (cruda)', name_en: 'Ground beef 85/15 (raw)', kcal: 215, pro: 18.6, car: 0, fat: 15.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'porción (150 g)', label_en: 'serving (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Carne molida 85/15 (cocida)', name_en: 'Ground beef 85/15 (cooked)', kcal: 250, pro: 26.0, car: 0, fat: 17.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'porción (150 g)', label_en: 'serving (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Lomo de cerdo (crudo)', name_en: 'Pork loin (raw)', kcal: 143, pro: 21.0, car: 0, fat: 5.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'filete (150 g)', label_en: 'fillet (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Atún en agua (escurrido)', name_en: 'Tuna in water (drained)', kcal: 116, pro: 26.0, car: 0, fat: 1.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'lata escurrida (130 g)', label_en: 'drained can (130 g)', grams: 130 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Salmón (crudo)', name_en: 'Salmon (raw)', kcal: 208, pro: 20.0, car: 0, fat: 13.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'filete (150 g)', label_en: 'fillet (150 g)', grams: 150 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Tilapia (cruda)', name_en: 'Tilapia (raw)', kcal: 96, pro: 20.0, car: 0, fat: 1.7, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'filete (120 g)', label_en: 'fillet (120 g)', grams: 120 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Camarón (cocido)', name_en: 'Shrimp (cooked)', kcal: 99, pro: 24.0, car: 0.2, fat: 0.3, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza (15 g)', label_en: 'piece (15 g)', grams: 15 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Jamón de pavo', name_en: 'Turkey ham', kcal: 104, pro: 18.0, car: 3.0, fat: 2.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'rebanada (25 g)', label_en: 'slice (25 g)', grams: 25 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Chorizo (crudo)', name_en: 'Chorizo (raw)', kcal: 455, pro: 24.0, car: 2.0, fat: 38.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza (50 g)', label_en: 'piece (50 g)', grams: 50 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Huevo entero (crudo)', name_en: 'Whole egg (raw)', kcal: 143, pro: 12.6, car: 0.7, fat: 9.5, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza (50 g)', label_en: 'piece (50 g)', grams: 50 }] },
+    { cat: 'Proteínas', cat_en: 'Protein', name: 'Clara de huevo (cruda)', name_en: 'Egg white (raw)', kcal: 52, pro: 11.0, car: 0.7, fat: 0.2, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'clara/pieza (33 g)', label_en: 'white/piece (33 g)', grams: 33 }] },
 
-    // Lácteos
-    { cat: 'Lácteos', name: 'Leche descremada', kcal: 34, pro: 3.4, car: 5.0, fat: 0.2, portions: [{ label: 'gramos/ml', grams: 1 }, { label: 'taza (240 g)', grams: 240 }, { label: 'vaso (250 g)', grams: 250 }] },
-    { cat: 'Lácteos', name: 'Leche entera', kcal: 61, pro: 3.2, car: 4.8, fat: 3.3, portions: [{ label: 'gramos/ml', grams: 1 }, { label: 'taza (240 g)', grams: 240 }, { label: 'vaso (250 g)', grams: 250 }] },
-    { cat: 'Lácteos', name: 'Yogur griego natural', kcal: 59, pro: 10.3, car: 3.6, fat: 0.4, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (240 g)', grams: 240 }, { label: 'envase (150 g)', grams: 150 }] },
-    { cat: 'Lácteos', name: 'Queso panela', kcal: 196, pro: 18.0, car: 3.0, fat: 13.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'rebanada (30 g)', grams: 30 }] },
-    { cat: 'Lácteos', name: 'Queso Oaxaca', kcal: 356, pro: 25.0, car: 2.5, fat: 28.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'porción (30 g)', grams: 30 }] },
+    // Lácteos / Dairy
+    { cat: 'Lácteos', cat_en: 'Dairy', name: 'Leche descremada', name_en: 'Skim milk', kcal: 34, pro: 3.4, car: 5.0, fat: 0.2, portions: [{ label: 'gramos/ml', label_en: 'grams/ml', grams: 1 }, { label: 'taza (240 g)', label_en: 'cup (240 g)', grams: 240 }, { label: 'vaso (250 g)', label_en: 'glass (250 g)', grams: 250 }] },
+    { cat: 'Lácteos', cat_en: 'Dairy', name: 'Leche entera', name_en: 'Whole milk', kcal: 61, pro: 3.2, car: 4.8, fat: 3.3, portions: [{ label: 'gramos/ml', label_en: 'grams/ml', grams: 1 }, { label: 'taza (240 g)', label_en: 'cup (240 g)', grams: 240 }, { label: 'vaso (250 g)', label_en: 'glass (250 g)', grams: 250 }] },
+    { cat: 'Lácteos', cat_en: 'Dairy', name: 'Yogur griego natural', name_en: 'Plain Greek yogurt', kcal: 59, pro: 10.3, car: 3.6, fat: 0.4, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (240 g)', label_en: 'cup (240 g)', grams: 240 }, { label: 'envase (150 g)', label_en: 'container (150 g)', grams: 150 }] },
+    { cat: 'Lácteos', cat_en: 'Dairy', name: 'Queso panela', name_en: 'Panela cheese', kcal: 196, pro: 18.0, car: 3.0, fat: 13.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'rebanada (30 g)', label_en: 'slice (30 g)', grams: 30 }] },
+    { cat: 'Lácteos', cat_en: 'Dairy', name: 'Queso Oaxaca', name_en: 'Oaxaca cheese', kcal: 356, pro: 25.0, car: 2.5, fat: 28.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'porción (30 g)', label_en: 'serving (30 g)', grams: 30 }] },
 
-    // Carbohidratos
-    { cat: 'Carbohidratos', name: 'Arroz blanco (cocido)', kcal: 130, pro: 2.7, car: 28.2, fat: 0.3, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (150 g)', grams: 150 }] },
-    { cat: 'Carbohidratos', name: 'Arroz integral (cocido)', kcal: 111, pro: 2.6, car: 23.0, fat: 0.9, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (150 g)', grams: 150 }] },
-    { cat: 'Carbohidratos', name: 'Avena (cruda)', kcal: 389, pro: 16.9, car: 66.3, fat: 6.9, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (90 g)', grams: 90 }, { label: 'cucharada (10 g)', grams: 10 }] },
-    { cat: 'Carbohidratos', name: 'Pasta (cocida)', kcal: 131, pro: 5.0, car: 25.0, fat: 1.1, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (140 g)', grams: 140 }] },
-    { cat: 'Carbohidratos', name: 'Papa (cocida)', kcal: 87, pro: 1.9, car: 20.1, fat: 0.1, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (150 g)', grams: 150 }] },
-    { cat: 'Carbohidratos', name: 'Camote (cocido)', kcal: 90, pro: 2.0, car: 20.7, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (130 g)', grams: 130 }] },
-    { cat: 'Carbohidratos', name: 'Tortilla de maíz', kcal: 218, pro: 5.7, car: 44.6, fat: 2.9, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza (24 g)', grams: 24 }] },
-    { cat: 'Carbohidratos', name: 'Pan blanco', kcal: 265, pro: 9.0, car: 49.0, fat: 3.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'rebanada (28 g)', grams: 28 }] },
-    { cat: 'Carbohidratos', name: 'Pan integral', kcal: 247, pro: 13.0, car: 41.0, fat: 4.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'rebanada (28 g)', grams: 28 }] },
-    { cat: 'Carbohidratos', name: 'Pan Bimbo Cero', kcal: 240, pro: 12.0, car: 40.0, fat: 3.5, portions: [{ label: 'gramos', grams: 1 }, { label: 'rebanada (28 g)', grams: 28 }] },
+    // Carbohidratos / Carbohydrates
+    { cat: 'Carbohidratos', cat_en: 'Carbohydrates', name: 'Arroz blanco (cocido)', name_en: 'White rice (cooked)', kcal: 130, pro: 2.7, car: 28.2, fat: 0.3, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (150 g)', label_en: 'cup (150 g)', grams: 150 }] },
+    { cat: 'Carbohidratos', cat_en: 'Carbohydrates', name: 'Arroz integral (cocido)', name_en: 'Brown rice (cooked)', kcal: 111, pro: 2.6, car: 23.0, fat: 0.9, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (150 g)', label_en: 'cup (150 g)', grams: 150 }] },
+    { cat: 'Carbohidratos', cat_en: 'Carbohydrates', name: 'Avena (cruda)', name_en: 'Oats (raw)', kcal: 389, pro: 16.9, car: 66.3, fat: 6.9, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (90 g)', label_en: 'cup (90 g)', grams: 90 }, { label: 'cucharada (10 g)', label_en: 'tablespoon (10 g)', grams: 10 }] },
+    { cat: 'Carbohidratos', cat_en: 'Carbohydrates', name: 'Pasta (cocida)', name_en: 'Pasta (cooked)', kcal: 131, pro: 5.0, car: 25.0, fat: 1.1, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (140 g)', label_en: 'cup (140 g)', grams: 140 }] },
+    { cat: 'Carbohidratos', cat_en: 'Carbohydrates', name: 'Papa (cocida)', name_en: 'Potato (cooked)', kcal: 87, pro: 1.9, car: 20.1, fat: 0.1, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza mediana (150 g)', label_en: 'medium piece (150 g)', grams: 150 }] },
+    { cat: 'Carbohidratos', cat_en: 'Carbohydrates', name: 'Camote (cocido)', name_en: 'Sweet potato (cooked)', kcal: 90, pro: 2.0, car: 20.7, fat: 0.2, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza mediana (130 g)', label_en: 'medium piece (130 g)', grams: 130 }] },
+    { cat: 'Carbohidratos', cat_en: 'Carbohydrates', name: 'Tortilla de maíz', name_en: 'Corn tortilla', kcal: 218, pro: 5.7, car: 44.6, fat: 2.9, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza (24 g)', label_en: 'piece (24 g)', grams: 24 }] },
+    { cat: 'Carbohidratos', cat_en: 'Carbohydrates', name: 'Pan blanco', name_en: 'White bread', kcal: 265, pro: 9.0, car: 49.0, fat: 3.2, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'rebanada (28 g)', label_en: 'slice (28 g)', grams: 28 }] },
+    { cat: 'Carbohidratos', cat_en: 'Carbohydrates', name: 'Pan integral', name_en: 'Whole wheat bread', kcal: 247, pro: 13.0, car: 41.0, fat: 4.2, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'rebanada (28 g)', label_en: 'slice (28 g)', grams: 28 }] },
+    { cat: 'Carbohidratos', cat_en: 'Carbohydrates', name: 'Pan Bimbo Cero', name_en: 'Bimbo Zero Bread', kcal: 240, pro: 12.0, car: 40.0, fat: 3.5, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'rebanada (28 g)', label_en: 'slice (28 g)', grams: 28 }] },
 
-    // Legumbres
-    { cat: 'Legumbres', name: 'Frijol peruano (cocido)', kcal: 127, pro: 8.7, car: 22.8, fat: 0.5, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (170 g)', grams: 170 }] },
-    { cat: 'Legumbres', name: 'Frijol bayo (cocido)', kcal: 127, pro: 8.7, car: 22.8, fat: 0.5, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (170 g)', grams: 170 }] },
-    { cat: 'Legumbres', name: 'Frijol flor de mayo (cocido)', kcal: 127, pro: 8.7, car: 22.8, fat: 0.5, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (170 g)', grams: 170 }] },
-    { cat: 'Legumbres', name: 'Lentejas (cocidas)', kcal: 116, pro: 9.0, car: 20.1, fat: 0.4, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (170 g)', grams: 170 }] },
-    { cat: 'Legumbres', name: 'Garbanzos (cocidos)', kcal: 164, pro: 8.9, car: 27.4, fat: 2.6, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (170 g)', grams: 170 }] },
+    // Legumbres / Legumes
+    { cat: 'Legumbres', cat_en: 'Legumes', name: 'Frijol peruano (cocido)', name_en: 'Peruvian bean (cooked)', kcal: 127, pro: 8.7, car: 22.8, fat: 0.5, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (170 g)', label_en: 'cup (170 g)', grams: 170 }] },
+    { cat: 'Legumbres', cat_en: 'Legumes', name: 'Frijol bayo (cocido)', name_en: 'Bayo bean (cooked)', kcal: 127, pro: 8.7, car: 22.8, fat: 0.5, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (170 g)', label_en: 'cup (170 g)', grams: 170 }] },
+    { cat: 'Legumbres', cat_en: 'Legumes', name: 'Frijol flor de mayo (cocido)', name_en: 'Flor de mayo bean (cooked)', kcal: 127, pro: 8.7, car: 22.8, fat: 0.5, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (170 g)', label_en: 'cup (170 g)', grams: 170 }] },
+    { cat: 'Legumbres', cat_en: 'Legumes', name: 'Lentejas (cocidas)', name_en: 'Lentils (cooked)', kcal: 116, pro: 9.0, car: 20.1, fat: 0.4, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (170 g)', label_en: 'cup (170 g)', grams: 170 }] },
+    { cat: 'Legumbres', cat_en: 'Legumes', name: 'Garbanzos (cocidos)', name_en: 'Chickpeas (cooked)', kcal: 164, pro: 8.9, car: 27.4, fat: 2.6, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (170 g)', label_en: 'cup (170 g)', grams: 170 }] },
 
-    // Frutas
-    { cat: 'Frutas', name: 'Manzana', kcal: 52, pro: 0.3, car: 13.8, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (180 g)', grams: 180 }] },
-    { cat: 'Frutas', name: 'Plátano', kcal: 89, pro: 1.1, car: 22.8, fat: 0.3, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (118 g)', grams: 118 }] },
-    { cat: 'Frutas', name: 'Fresas', kcal: 32, pro: 0.7, car: 7.7, fat: 0.3, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (150 g)', grams: 150 }, { label: 'pieza (15 g)', grams: 15 }] },
-    { cat: 'Frutas', name: 'Naranja', kcal: 47, pro: 0.9, car: 11.8, fat: 0.1, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (130 g)', grams: 130 }] },
-    { cat: 'Frutas', name: 'Aguacate', kcal: 160, pro: 2.0, car: 8.5, fat: 14.7, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (170 g)', grams: 170 }, { label: 'mitad (85 g)', grams: 85 }] },
+    // Frutas / Fruits
+    { cat: 'Frutas', cat_en: 'Fruits', name: 'Manzana', name_en: 'Apple', kcal: 52, pro: 0.3, car: 13.8, fat: 0.2, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza mediana (180 g)', label_en: 'medium piece (180 g)', grams: 180 }] },
+    { cat: 'Frutas', cat_en: 'Fruits', name: 'Plátano', name_en: 'Banana', kcal: 89, pro: 1.1, car: 22.8, fat: 0.3, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza mediana (118 g)', label_en: 'medium piece (118 g)', grams: 118 }] },
+    { cat: 'Frutas', cat_en: 'Fruits', name: 'Fresas', name_en: 'Strawberries', kcal: 32, pro: 0.7, car: 7.7, fat: 0.3, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (150 g)', label_en: 'cup (150 g)', grams: 150 }, { label: 'pieza (15 g)', label_en: 'piece (15 g)', grams: 15 }] },
+    { cat: 'Frutas', cat_en: 'Fruits', name: 'Naranja', name_en: 'Orange', kcal: 47, pro: 0.9, car: 11.8, fat: 0.1, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza mediana (130 g)', label_en: 'medium piece (130 g)', grams: 130 }] },
+    { cat: 'Frutas', cat_en: 'Fruits', name: 'Aguacate', name_en: 'Avocado', kcal: 160, pro: 2.0, car: 8.5, fat: 14.7, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza mediana (170 g)', label_en: 'medium piece (170 g)', grams: 170 }, { label: 'mitad (85 g)', label_en: 'half (85 g)', grams: 85 }] },
 
-    // Verduras
-    { cat: 'Verduras', name: 'Brócoli', kcal: 34, pro: 2.8, car: 6.6, fat: 0.4, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (100 g)', grams: 100 }] },
-    { cat: 'Verduras', name: 'Zanahoria', kcal: 41, pro: 0.9, car: 9.6, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza (100 g)', grams: 100 }] },
-    { cat: 'Verduras', name: 'Espinaca', kcal: 23, pro: 2.9, car: 3.6, fat: 0.4, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (60 g)', grams: 60 }] },
-    { cat: 'Verduras', name: 'Jitomate', kcal: 18, pro: 0.9, car: 3.9, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (120 g)', grams: 120 }] },
-    { cat: 'Verduras', name: 'Cebolla', kcal: 40, pro: 1.1, car: 9.3, fat: 0.1, portions: [{ label: 'gramos', grams: 1 }, { label: 'pieza mediana (110 g)', grams: 110 }] },
-    { cat: 'Verduras', name: 'Lechuga', kcal: 15, pro: 1.4, car: 2.9, fat: 0.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'taza (50 g)', grams: 50 }] },
+    // Verduras / Vegetables
+    { cat: 'Verduras', cat_en: 'Vegetables', name: 'Brócoli', name_en: 'Broccoli', kcal: 34, pro: 2.8, car: 6.6, fat: 0.4, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (100 g)', label_en: 'cup (100 g)', grams: 100 }] },
+    { cat: 'Verduras', cat_en: 'Vegetables', name: 'Zanahoria', name_en: 'Carrot', kcal: 41, pro: 0.9, car: 9.6, fat: 0.2, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza (100 g)', label_en: 'piece (100 g)', grams: 100 }] },
+    { cat: 'Verduras', cat_en: 'Vegetables', name: 'Espinaca', name_en: 'Spinach', kcal: 23, pro: 2.9, car: 3.6, fat: 0.4, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (60 g)', label_en: 'cup (60 g)', grams: 60 }] },
+    { cat: 'Verduras', cat_en: 'Vegetables', name: 'Jitomate', name_en: 'Tomato', kcal: 18, pro: 0.9, car: 3.9, fat: 0.2, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza mediana (120 g)', label_en: 'medium piece (120 g)', grams: 120 }] },
+    { cat: 'Verduras', cat_en: 'Vegetables', name: 'Cebolla', name_en: 'Onion', kcal: 40, pro: 1.1, car: 9.3, fat: 0.1, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'pieza mediana (110 g)', label_en: 'medium piece (110 g)', grams: 110 }] },
+    { cat: 'Verduras', cat_en: 'Vegetables', name: 'Lechuga', name_en: 'Lettuce', kcal: 15, pro: 1.4, car: 2.9, fat: 0.2, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'taza (50 g)', label_en: 'cup (50 g)', grams: 50 }] },
 
-    // Grasas
-    { cat: 'Grasas', name: 'Almendras', kcal: 579, pro: 21.2, car: 21.6, fat: 49.9, portions: [{ label: 'gramos', grams: 1 }, { label: 'puñado (30 g)', grams: 30 }] },
-    { cat: 'Grasas', name: 'Cacahuates', kcal: 567, pro: 25.8, car: 16.1, fat: 49.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'puñado (30 g)', grams: 30 }] },
-    { cat: 'Grasas', name: 'Nuez', kcal: 654, pro: 15.2, car: 13.7, fat: 65.2, portions: [{ label: 'gramos', grams: 1 }, { label: 'puñado (30 g)', grams: 30 }] },
-    { cat: 'Grasas', name: 'Crema de cacahuate', kcal: 588, pro: 25.0, car: 20.0, fat: 50.0, portions: [{ label: 'gramos', grams: 1 }, { label: 'cucharada (16 g)', grams: 16 }] },
-    { cat: 'Grasas', name: 'Aceite de oliva', kcal: 884, pro: 0.0, car: 0.0, fat: 100.0, portions: [{ label: 'gramos/ml', grams: 1 }, { label: 'cucharada (14 g)', grams: 14 }, { label: 'cucharadita (5 g)', grams: 5 }] },
-    { cat: 'Grasas', name: 'Mantequilla', kcal: 717, pro: 0.9, car: 0.1, fat: 81.1, portions: [{ label: 'gramos', grams: 1 }, { label: 'cucharada (14 g)', grams: 14 }, { label: 'cucharadita (5 g)', grams: 5 }] }
+    // Grasas / Fats
+    { cat: 'Grasas', cat_en: 'Fats', name: 'Almendras', name_en: 'Almonds', kcal: 579, pro: 21.2, car: 21.6, fat: 49.9, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'puñado (30 g)', label_en: 'handful (30 g)', grams: 30 }] },
+    { cat: 'Grasas', cat_en: 'Fats', name: 'Cacahuates', name_en: 'Peanuts', kcal: 567, pro: 25.8, car: 16.1, fat: 49.2, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'puñado (30 g)', label_en: 'handful (30 g)', grams: 30 }] },
+    { cat: 'Grasas', cat_en: 'Fats', name: 'Nuez', name_en: 'Walnut', kcal: 654, pro: 15.2, car: 13.7, fat: 65.2, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'puñado (30 g)', label_en: 'handful (30 g)', grams: 30 }] },
+    { cat: 'Grasas', cat_en: 'Fats', name: 'Crema de cacahuate', name_en: 'Peanut butter', kcal: 588, pro: 25.0, car: 20.0, fat: 50.0, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'cucharada (16 g)', label_en: 'tablespoon (16 g)', grams: 16 }] },
+    { cat: 'Grasas', cat_en: 'Fats', name: 'Aceite de oliva', name_en: 'Olive oil', kcal: 884, pro: 0.0, car: 0.0, fat: 100.0, portions: [{ label: 'gramos/ml', label_en: 'grams/ml', grams: 1 }, { label: 'cucharada (14 g)', label_en: 'tablespoon (14 g)', grams: 14 }, { label: 'cucharadita (5 g)', label_en: 'teaspoon (5 g)', grams: 5 }] },
+    { cat: 'Grasas', cat_en: 'Fats', name: 'Mantequilla', name_en: 'Butter', kcal: 717, pro: 0.9, car: 0.1, fat: 81.1, portions: [{ label: 'gramos', label_en: 'grams', grams: 1 }, { label: 'cucharada (14 g)', label_en: 'tablespoon (14 g)', grams: 14 }, { label: 'cucharadita (5 g)', label_en: 'teaspoon (5 g)', grams: 5 }] }
 ];
+
+// Helpers para obtener nombre/categoría/porción traducidos
+function getFoodName(food) {
+    const lang = window.i18n ? window.i18n.getLang() : 'es';
+    return (lang === 'en' && food.name_en) ? food.name_en : food.name;
+}
+function getFoodCat(food) {
+    const lang = window.i18n ? window.i18n.getLang() : 'es';
+    return (lang === 'en' && food.cat_en) ? food.cat_en : food.cat;
+}
+function getPortionLabel(portion) {
+    const lang = window.i18n ? window.i18n.getLang() : 'es';
+    return (lang === 'en' && portion.label_en) ? portion.label_en : portion.label;
+}
 
 // ============================================================
 // ==================  SECCIÓN: COMIDAS  =======================
@@ -442,13 +456,14 @@ const FOOD_DATABASE = [
                 food.portions.forEach(p => {
                     const opt = document.createElement('option');
                     opt.value = p.grams;
-                    opt.textContent = p.label;
+                    opt.textContent = getPortionLabel(p);
                     unitSelect.appendChild(opt);
                 });
             } else {
                 const opt = document.createElement('option');
                 opt.value = 1;
-                opt.textContent = 'gramos';
+                const lang = window.i18n ? window.i18n.getLang() : 'es';
+                opt.textContent = lang === 'en' ? 'grams' : 'gramos';
                 unitSelect.appendChild(opt);
             }
 
@@ -459,9 +474,9 @@ const FOOD_DATABASE = [
             }
         }
 
-        // Si la comida cargada coincide con la base de datos
+        // Si la comida cargada coincide con la base de datos (buscar en ambos idiomas)
         if (data.name) {
-            const match = FOOD_DATABASE.find(f => f.name === data.name);
+            const match = FOOD_DATABASE.find(f => f.name === data.name || f.name_en === data.name);
             if (match) {
                 selectedFood = match;
                 updateUnitSelect(match, data.unitGrams);
@@ -474,15 +489,17 @@ const FOOD_DATABASE = [
 
             const q = query.toLowerCase();
             const matches = FOOD_DATABASE.filter(f =>
-                f.name.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q)
+                f.name.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q) ||
+                (f.name_en && f.name_en.toLowerCase().includes(q)) || (f.cat_en && f.cat_en.toLowerCase().includes(q))
             ).slice(0, 12);
 
             if (matches.length === 0) { dropdown.classList.remove('visible'); return; }
 
             let currentCat = '';
             matches.forEach(food => {
-                if (food.cat !== currentCat) {
-                    currentCat = food.cat;
+                const foodCatDisplay = getFoodCat(food);
+                if (foodCatDisplay !== currentCat) {
+                    currentCat = foodCatDisplay;
                     const catLabel = document.createElement('div');
                     catLabel.className = 'food-dropdown-cat';
                     catLabel.textContent = currentCat;
@@ -490,12 +507,13 @@ const FOOD_DATABASE = [
                 }
                 const opt = document.createElement('div');
                 opt.className = 'food-dropdown-item';
-                const portionText = (food.portions && food.portions.length > 1) ? ` (${food.portions[1].label})` : '';
-                opt.innerHTML = `<span class="food-item-name">${food.name}${portionText}</span><span class="food-item-info">${food.kcal} kcal/100g · P${food.pro} · C${food.car} · G${food.fat}</span>`;
+                const displayName = getFoodName(food);
+                const portionText = (food.portions && food.portions.length > 1) ? ` (${getPortionLabel(food.portions[1])})` : '';
+                opt.innerHTML = `<span class="food-item-name">${displayName}${portionText}</span><span class="food-item-info">${food.kcal} kcal/100g · P${food.pro} · C${food.car} · G${food.fat}</span>`;
                 opt.addEventListener('mousedown', (e) => {
                     e.preventDefault();
                     selectedFood = food;
-                    nameInput.value = food.name;
+                    nameInput.value = getFoodName(food);
                     dropdown.classList.remove('visible');
 
                     updateUnitSelect(food);
@@ -917,61 +935,75 @@ const FOOD_DATABASE = [
 // ======== BASE DE DATOS DE EJERCICIOS (ENTRENAMIENTOS) =======
 // ============================================================
 const EXERCISE_DATABASE = [
-    // Pecho
-    { cat: 'Pecho', name: 'Press Banca con Barra', info: 'Empuje · Pecho mayor' },
-    { cat: 'Pecho', name: 'Press Inclinado con Mancuernas', info: 'Empuje · Pecho superior' },
-    { cat: 'Pecho', name: 'Press Declinado', info: 'Empuje · Pecho inferior' },
-    { cat: 'Pecho', name: 'Aperturas con Mancuernas', info: 'Aislamiento · Pecho' },
-    { cat: 'Pecho', name: 'Cruce de Poleas (Crossover)', info: 'Aislamiento · Pecho' },
-    { cat: 'Pecho', name: 'Fondos en Paralelas (Dips)', info: 'Empuje · Pecho / Tríceps' },
-    { cat: 'Pecho', name: 'Flexiones (Push-ups)', info: 'Peso corporal · Pecho' },
+    // Pecho / Chest
+    { cat: 'Pecho', cat_en: 'Chest', name: 'Press Banca con Barra', name_en: 'Barbell Bench Press', info: 'Empuje · Pecho mayor', info_en: 'Push · Major pectoralis' },
+    { cat: 'Pecho', cat_en: 'Chest', name: 'Press Inclinado con Mancuernas', name_en: 'Incline Dumbbell Press', info: 'Empuje · Pecho superior', info_en: 'Push · Upper chest' },
+    { cat: 'Pecho', cat_en: 'Chest', name: 'Press Declinado', name_en: 'Decline Press', info: 'Empuje · Pecho inferior', info_en: 'Push · Lower chest' },
+    { cat: 'Pecho', cat_en: 'Chest', name: 'Aperturas con Mancuernas', name_en: 'Dumbbell Flyes', info: 'Aislamiento · Pecho', info_en: 'Isolation · Chest' },
+    { cat: 'Pecho', cat_en: 'Chest', name: 'Cruce de Poleas (Crossover)', name_en: 'Cable Crossover', info: 'Aislamiento · Pecho', info_en: 'Isolation · Chest' },
+    { cat: 'Pecho', cat_en: 'Chest', name: 'Fondos en Paralelas (Dips)', name_en: 'Parallel Bar Dips', info: 'Empuje · Pecho / Tríceps', info_en: 'Push · Chest / Triceps' },
+    { cat: 'Pecho', cat_en: 'Chest', name: 'Flexiones (Push-ups)', name_en: 'Push-ups', info: 'Peso corporal · Pecho', info_en: 'Bodyweight · Chest' },
 
-    // Espalda
-    { cat: 'Espalda', name: 'Dominadas (Pull-ups)', info: 'Tracción · Dorsal ancho' },
-    { cat: 'Espalda', name: 'Jalón al Pecho en Polea', info: 'Tracción · Dorsal ancho' },
-    { cat: 'Espalda', name: 'Remo con Barra', info: 'Tracción · Espalda media' },
-    { cat: 'Espalda', name: 'Remo con Mancuerna a una Mano', info: 'Tracción · Dorsal' },
-    { cat: 'Espalda', name: 'Remo Gironda (Polea Baja)', info: 'Tracción · Espalda media' },
-    { cat: 'Espalda', name: 'Peso Muerto Convencional', info: 'Multiarticular · Cadena posterior' },
-    { cat: 'Espalda', name: 'Pullover en Polea Alta', info: 'Aislamiento · Dorsal' },
+    // Espalda / Back
+    { cat: 'Espalda', cat_en: 'Back', name: 'Dominadas (Pull-ups)', name_en: 'Pull-ups', info: 'Tracción · Dorsal ancho', info_en: 'Pull · Latissimus dorsi' },
+    { cat: 'Espalda', cat_en: 'Back', name: 'Jalón al Pecho en Polea', name_en: 'Lat Pulldown', info: 'Tracción · Dorsal ancho', info_en: 'Pull · Latissimus dorsi' },
+    { cat: 'Espalda', cat_en: 'Back', name: 'Remo con Barra', name_en: 'Barbell Row', info: 'Tracción · Espalda media', info_en: 'Pull · Mid back' },
+    { cat: 'Espalda', cat_en: 'Back', name: 'Remo con Mancuerna a una Mano', name_en: 'Single-arm Dumbbell Row', info: 'Tracción · Dorsal', info_en: 'Pull · Lats' },
+    { cat: 'Espalda', cat_en: 'Back', name: 'Remo Gironda (Polea Baja)', name_en: 'Seated Cable Row', info: 'Tracción · Espalda media', info_en: 'Pull · Mid back' },
+    { cat: 'Espalda', cat_en: 'Back', name: 'Peso Muerto Convencional', name_en: 'Conventional Deadlift', info: 'Multiarticular · Cadena posterior', info_en: 'Compound · Posterior chain' },
+    { cat: 'Espalda', cat_en: 'Back', name: 'Pullover en Polea Alta', name_en: 'Cable Pullover', info: 'Aislamiento · Dorsal', info_en: 'Isolation · Lats' },
 
-    // Piernas
-    { cat: 'Piernas', name: 'Sentadilla Libre con Barra', info: 'Empuje · Cuádriceps / Glúteo' },
-    { cat: 'Piernas', name: 'Prensa de Piernas (Leg Press)', info: 'Empuje · Cuádriceps' },
-    { cat: 'Piernas', name: 'Extensión de Cuádriceps', info: 'Aislamiento · Cuádriceps' },
-    { cat: 'Piernas', name: 'Peso Muerto Rumano', info: 'Tracción · Isquiotibiales / Glúteo' },
-    { cat: 'Piernas', name: 'Curl Femoral Tumbado', info: 'Aislamiento · Isquiotibiales' },
-    { cat: 'Piernas', name: 'Curl Femoral Sentado', info: 'Aislamiento · Isquiotibiales' },
-    { cat: 'Piernas', name: 'Zancadas con Mancuernas (Lunges)', info: 'Unilateral · Cuádriceps / Glúteo' },
-    { cat: 'Piernas', name: 'Hip Thrust con Barra', info: 'Empuje · Glúteo mayor' },
-    { cat: 'Piernas', name: 'Elevación de Talones (Gemelos)', info: 'Aislamiento · Pantorrillas' },
+    // Piernas / Legs
+    { cat: 'Piernas', cat_en: 'Legs', name: 'Sentadilla Libre con Barra', name_en: 'Barbell Back Squat', info: 'Empuje · Cuádriceps / Glúteo', info_en: 'Push · Quads / Glutes' },
+    { cat: 'Piernas', cat_en: 'Legs', name: 'Prensa de Piernas (Leg Press)', name_en: 'Leg Press', info: 'Empuje · Cuádriceps', info_en: 'Push · Quads' },
+    { cat: 'Piernas', cat_en: 'Legs', name: 'Extensión de Cuádriceps', name_en: 'Leg Extension', info: 'Aislamiento · Cuádriceps', info_en: 'Isolation · Quads' },
+    { cat: 'Piernas', cat_en: 'Legs', name: 'Peso Muerto Rumano', name_en: 'Romanian Deadlift', info: 'Tracción · Isquiotibiales / Glúteo', info_en: 'Pull · Hamstrings / Glutes' },
+    { cat: 'Piernas', cat_en: 'Legs', name: 'Curl Femoral Tumbado', name_en: 'Lying Leg Curl', info: 'Aislamiento · Isquiotibiales', info_en: 'Isolation · Hamstrings' },
+    { cat: 'Piernas', cat_en: 'Legs', name: 'Curl Femoral Sentado', name_en: 'Seated Leg Curl', info: 'Aislamiento · Isquiotibiales', info_en: 'Isolation · Hamstrings' },
+    { cat: 'Piernas', cat_en: 'Legs', name: 'Zancadas con Mancuernas (Lunges)', name_en: 'Dumbbell Lunges', info: 'Unilateral · Cuádriceps / Glúteo', info_en: 'Unilateral · Quads / Glutes' },
+    { cat: 'Piernas', cat_en: 'Legs', name: 'Hip Thrust con Barra', name_en: 'Barbell Hip Thrust', info: 'Empuje · Glúteo mayor', info_en: 'Push · Gluteus maximus' },
+    { cat: 'Piernas', cat_en: 'Legs', name: 'Elevación de Talones (Gemelos)', name_en: 'Calf Raises', info: 'Aislamiento · Pantorrillas', info_en: 'Isolation · Calves' },
 
-    // Hombros
-    { cat: 'Hombros', name: 'Press Militar con Barra', info: 'Empuje · Deltoides anterior' },
-    { cat: 'Hombros', name: 'Press de Hombros con Mancuernas', info: 'Empuje · Deltoides anterior/medio' },
-    { cat: 'Hombros', name: 'Elevaciones Laterales con Mancuernas', info: 'Aislamiento · Deltoides lateral' },
-    { cat: 'Hombros', name: 'Elevaciones Laterales en Polea', info: 'Aislamiento · Deltoides lateral' },
-    { cat: 'Hombros', name: 'Pájaros con Mancuernas', info: 'Aislamiento · Deltoides posterior' },
-    { cat: 'Hombros', name: 'Face Pull en Polea', info: 'Tracción · Deltoides posterior' },
+    // Hombros / Shoulders
+    { cat: 'Hombros', cat_en: 'Shoulders', name: 'Press Militar con Barra', name_en: 'Overhead Barbell Press', info: 'Empuje · Deltoides anterior', info_en: 'Push · Anterior deltoid' },
+    { cat: 'Hombros', cat_en: 'Shoulders', name: 'Press de Hombros con Mancuernas', name_en: 'Dumbbell Shoulder Press', info: 'Empuje · Deltoides anterior/medio', info_en: 'Push · Anterior/lateral deltoid' },
+    { cat: 'Hombros', cat_en: 'Shoulders', name: 'Elevaciones Laterales con Mancuernas', name_en: 'Dumbbell Lateral Raises', info: 'Aislamiento · Deltoides lateral', info_en: 'Isolation · Lateral deltoid' },
+    { cat: 'Hombros', cat_en: 'Shoulders', name: 'Elevaciones Laterales en Polea', name_en: 'Cable Lateral Raises', info: 'Aislamiento · Deltoides lateral', info_en: 'Isolation · Lateral deltoid' },
+    { cat: 'Hombros', cat_en: 'Shoulders', name: 'Pájaros con Mancuernas', name_en: 'Reverse Dumbbell Flyes', info: 'Aislamiento · Deltoides posterior', info_en: 'Isolation · Rear deltoid' },
+    { cat: 'Hombros', cat_en: 'Shoulders', name: 'Face Pull en Polea', name_en: 'Cable Face Pull', info: 'Tracción · Deltoides posterior', info_en: 'Pull · Rear deltoid' },
 
-    // Bíceps
-    { cat: 'Bíceps', name: 'Curl de Bíceps con Barra Z', info: 'Aislamiento · Bíceps' },
-    { cat: 'Bíceps', name: 'Curl de Bíceps con Mancuernas', info: 'Aislamiento · Bíceps' },
-    { cat: 'Bíceps', name: 'Curl Martillo (Hammer Curl)', info: 'Aislamiento · Braquial' },
-    { cat: 'Bíceps', name: 'Curl Predicador (Scott)', info: 'Aislamiento · Bíceps' },
+    // Bíceps / Biceps
+    { cat: 'Bíceps', cat_en: 'Biceps', name: 'Curl de Bíceps con Barra Z', name_en: 'EZ Bar Bicep Curl', info: 'Aislamiento · Bíceps', info_en: 'Isolation · Biceps' },
+    { cat: 'Bíceps', cat_en: 'Biceps', name: 'Curl de Bíceps con Mancuernas', name_en: 'Dumbbell Bicep Curl', info: 'Aislamiento · Bíceps', info_en: 'Isolation · Biceps' },
+    { cat: 'Bíceps', cat_en: 'Biceps', name: 'Curl Martillo (Hammer Curl)', name_en: 'Hammer Curl', info: 'Aislamiento · Braquial', info_en: 'Isolation · Brachialis' },
+    { cat: 'Bíceps', cat_en: 'Biceps', name: 'Curl Predicador (Scott)', name_en: 'Preacher Curl (Scott)', info: 'Aislamiento · Bíceps', info_en: 'Isolation · Biceps' },
 
-    // Tríceps
-    { cat: 'Tríceps', name: 'Extensiones de Tríceps en Polea con Cuerda', info: 'Aislamiento · Tríceps' },
-    { cat: 'Tríceps', name: 'Press Francés con Barra Z', info: 'Aislamiento · Tríceps' },
-    { cat: 'Tríceps', name: 'Extensión Copita sobre la Cabeza', info: 'Aislamiento · Tríceps' },
-    { cat: 'Tríceps', name: 'Fondos entre Bancos', info: 'Peso corporal · Tríceps' },
+    // Tríceps / Triceps
+    { cat: 'Tríceps', cat_en: 'Triceps', name: 'Extensiones de Tríceps en Polea con Cuerda', name_en: 'Cable Rope Tricep Pushdown', info: 'Aislamiento · Tríceps', info_en: 'Isolation · Triceps' },
+    { cat: 'Tríceps', cat_en: 'Triceps', name: 'Press Francés con Barra Z', name_en: 'EZ Bar Skull Crusher', info: 'Aislamiento · Tríceps', info_en: 'Isolation · Triceps' },
+    { cat: 'Tríceps', cat_en: 'Triceps', name: 'Extensión Copita sobre la Cabeza', name_en: 'Overhead Tricep Extension', info: 'Aislamiento · Tríceps', info_en: 'Isolation · Triceps' },
+    { cat: 'Tríceps', cat_en: 'Triceps', name: 'Fondos entre Bancos', name_en: 'Bench Dips', info: 'Peso corporal · Tríceps', info_en: 'Bodyweight · Triceps' },
 
-    // Abdomen / Core
-    { cat: 'Abdomen', name: 'Crunch Abdominal en Polea', info: 'Flexión · Recto abdominal' },
-    { cat: 'Abdomen', name: 'Elevación de Piernas Colgado', info: 'Flexión · Abdomen inferior' },
-    { cat: 'Abdomen', name: 'Plancha Abdominal (Plank)', info: 'Isométrico · Core' },
-    { cat: 'Abdomen', name: 'Rueda Abdominal (Ab Wheel)', info: 'Anti-extensión · Core' }
+    // Abdomen / Abs & Core
+    { cat: 'Abdomen', cat_en: 'Abs / Core', name: 'Crunch Abdominal en Polea', name_en: 'Cable Crunch', info: 'Flexión · Recto abdominal', info_en: 'Flexion · Rectus abdominis' },
+    { cat: 'Abdomen', cat_en: 'Abs / Core', name: 'Elevación de Piernas Colgado', name_en: 'Hanging Leg Raise', info: 'Flexión · Abdomen inferior', info_en: 'Flexion · Lower abs' },
+    { cat: 'Abdomen', cat_en: 'Abs / Core', name: 'Plancha Abdominal (Plank)', name_en: 'Plank', info: 'Isométrico · Core', info_en: 'Isometric · Core' },
+    { cat: 'Abdomen', cat_en: 'Abs / Core', name: 'Rueda Abdominal (Ab Wheel)', name_en: 'Ab Wheel Rollout', info: 'Anti-extensión · Core', info_en: 'Anti-extension · Core' }
 ];
+
+// Helpers para obtener nombre/categoría/info traducidos de ejercicios
+function getExerciseName(ex) {
+    const lang = window.i18n ? window.i18n.getLang() : 'es';
+    return (lang === 'en' && ex.name_en) ? ex.name_en : ex.name;
+}
+function getExerciseCat(ex) {
+    const lang = window.i18n ? window.i18n.getLang() : 'es';
+    return (lang === 'en' && ex.cat_en) ? ex.cat_en : ex.cat;
+}
+function getExerciseInfo(ex) {
+    const lang = window.i18n ? window.i18n.getLang() : 'es';
+    return (lang === 'en' && ex.info_en) ? ex.info_en : ex.info;
+}
 
 // ============================================================
 // ===============  SECCIÓN: ENTRENAMIENTOS  ===================
@@ -1022,7 +1054,8 @@ const EXERCISE_DATABASE = [
             const q = (query || '').trim().toLowerCase();
 
             const matches = EXERCISE_DATABASE.filter(ex =>
-                !q || ex.name.toLowerCase().includes(q) || ex.cat.toLowerCase().includes(q) || (ex.info && ex.info.toLowerCase().includes(q))
+                !q || ex.name.toLowerCase().includes(q) || ex.cat.toLowerCase().includes(q) || (ex.info && ex.info.toLowerCase().includes(q)) ||
+                (ex.name_en && ex.name_en.toLowerCase().includes(q)) || (ex.cat_en && ex.cat_en.toLowerCase().includes(q)) || (ex.info_en && ex.info_en.toLowerCase().includes(q))
             );
 
             if (matches.length === 0) {
@@ -1030,35 +1063,27 @@ const EXERCISE_DATABASE = [
                 return;
             }
 
-            const catMap = {
-                'Pecho': { es: 'Pecho', en: 'Chest' },
-                'Espalda': { es: 'Espalda', en: 'Back' },
-                'Piernas': { es: 'Piernas', en: 'Legs' },
-                'Hombros': { es: 'Hombros', en: 'Shoulders' },
-                'Bíceps': { es: 'Bíceps', en: 'Biceps' },
-                'Tríceps': { es: 'Tríceps', en: 'Triceps' },
-                'Abdomen': { es: 'Abdomen', en: 'Abs / Core' }
-            };
-
             let currentCat = '';
             matches.forEach(exercise => {
-                if (exercise.cat !== currentCat) {
-                    currentCat = exercise.cat;
+                const exerciseCatDisplay = getExerciseCat(exercise);
+                if (exerciseCatDisplay !== currentCat) {
+                    currentCat = exerciseCatDisplay;
                     const catLabel = document.createElement('div');
                     catLabel.className = 'exercise-dropdown-cat';
-                    const currentLang = window.i18n ? window.i18n.getLang() : 'es';
-                    catLabel.textContent = (catMap[currentCat] && catMap[currentCat][currentLang]) || currentCat;
+                    catLabel.textContent = currentCat;
                     dropdown.appendChild(catLabel);
                 }
 
+                const displayName = getExerciseName(exercise);
+                const displayInfo = getExerciseInfo(exercise);
                 const opt = document.createElement('div');
                 opt.className = 'exercise-dropdown-item';
-                opt.innerHTML = `<span class="exercise-item-name">${exercise.name}</span><span class="exercise-item-info">${exercise.info || ''}</span>`;
+                opt.innerHTML = `<span class="exercise-item-name">${displayName}</span><span class="exercise-item-info">${displayInfo || ''}</span>`;
                 opt.addEventListener('mousedown', (e) => {
                     e.preventDefault();
                     const selectedDay = daySelect.value;
-                    // Agregar el ejercicio al día seleccionado (sin guardar rutina en BD por ahora)
-                    addExerciseToRoutine(`${exercise.name} (${exercise.cat})`, selectedDay, false);
+                    // Agregar el ejercicio al día seleccionado con nombre traducido y guardar
+                    addExerciseToRoutine(`${displayName} (${exerciseCatDisplay})`, selectedDay, true);
                     searchInput.value = '';
                     dropdown.classList.remove('visible');
                 });
@@ -1071,6 +1096,12 @@ const EXERCISE_DATABASE = [
     async function loadRoutine() {
         const uid = getActiveUid();
         const localKey = 'gym_routines_' + (uid || 'guest');
+
+        // Renderizado inmediato desde caché local para evitar pantalla vacía al recargar
+        const initialCached = localStorage.getItem(localKey) || localStorage.getItem('gym_routines_guest');
+        if (initialCached) {
+            try { renderRoutine(JSON.parse(initialCached)); } catch (e) { }
+        }
 
         if (routinesUnsubscribe) routinesUnsubscribe();
 
@@ -1214,10 +1245,9 @@ const EXERCISE_DATABASE = [
         }
     }
 
-    // Cargar datos cuando la autenticación esté lista (Firestore como fuente de verdad)
-    if (window._authReady) {
-        loadRoutine();
-    } else {
+    // Cargar datos inmediatamente desde caché local y sincronizar con Firestore cuando auth esté listo
+    loadRoutine();
+    if (!window._authReady) {
         window.addEventListener('authReady', () => {
             loadRoutine();
         }, { once: true });
