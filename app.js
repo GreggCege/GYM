@@ -1009,18 +1009,136 @@ function getExerciseInfo(ex) {
 // ===============  SECCIÓN: ENTRENAMIENTOS  ===================
 // ============================================================
 (function initEntrenamientos() {
-    const exerciseList = document.getElementById('exercise-list');
-    if (!exerciseList) return; // No estamos en la página de entrenamientos
+    const selectorWrap = document.getElementById('exercise-selector-wrap');
+    if (!selectorWrap) return; // No estamos en la página de entrenamientos
 
+    const daysOfWeek = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
     const days = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
     let routinesUnsubscribe = null;
+    let routineSaveTimeout = null;
+
+    // --- CONSTRUIR LA UI DE PESTAÑAS Y TABLAS SEMANALES DE ENTRENAMIENTOS ---
+    function buildWorkoutsWeeklyUI() {
+        const daysContainer = document.getElementById('routine-days-container');
+        const tabsContainer = document.getElementById('routine-day-tabs');
+        if (!daysContainer || daysContainer.dataset.initialized === 'true') return;
+        daysContainer.dataset.initialized = 'true';
+
+        const currentDayIndex = new Date().getDay();
+        const initialDayIndex = currentDayIndex === 0 ? 6 : currentDayIndex - 1;
+
+        if (tabsContainer) tabsContainer.innerHTML = '';
+        daysContainer.innerHTML = '';
+
+        const getT = (key, fallback) => (window.i18n ? window.i18n.t(key, fallback) : fallback);
+
+        daysOfWeek.forEach((day, index) => {
+            const dayId = day.toLowerCase().replace('é', 'e').replace('á', 'a');
+            const dayNameTranslated = getT('day.' + dayId, day);
+
+            // --- Generar Pestaña ---
+            if (tabsContainer) {
+                const tabBtn = document.createElement('button');
+                tabBtn.type = 'button';
+                tabBtn.className = 'day-tab-btn ' + (index === initialDayIndex ? 'active' : '');
+                tabBtn.textContent = dayNameTranslated;
+                tabBtn.setAttribute('data-target', dayId);
+                tabBtn.setAttribute('data-i18n', 'day.' + dayId);
+                tabsContainer.appendChild(tabBtn);
+
+                tabBtn.addEventListener('click', () => {
+                    activateDayTab(dayId);
+                });
+            }
+
+            // --- Generar Tarjeta de Día con Tabla Moderna ---
+            const dayCard = document.createElement('div');
+            dayCard.className = 'day-tracker-card ' + (index === initialDayIndex ? 'active' : '');
+            dayCard.id = `routine-card-${dayId}`;
+
+            const isSunday = dayId === 'domingo';
+            const sundayNoticeHtml = isSunday
+                ? `<div class="rest-recommendation" data-i18n="workouts.sunday_rest">${getT('workouts.sunday_rest', 'Recomendación: Día de descanso activo o total. 🛌')}</div>`
+                : '';
+
+            dayCard.innerHTML = `
+                <div class="day-header">
+                    <h3 data-i18n="day.${dayId}">${dayNameTranslated}</h3>
+                </div>
+                ${sundayNoticeHtml}
+                <div class="table-responsive-container">
+                    <div class="workouts-table-header">
+                        <div class="col-workout-name" data-i18n="workouts.table.exercise">${getT('workouts.table.exercise', 'Ejercicio')}</div>
+                        <div class="col-workout-muscle" data-i18n="workouts.table.muscle">${getT('workouts.table.muscle', 'Grupo Muscular')}</div>
+                        <div class="col-workout-sets" data-i18n="workouts.table.sets">${getT('workouts.table.sets', 'Series')}</div>
+                        <div class="col-workout-reps" data-i18n="workouts.table.reps">${getT('workouts.table.reps', 'Repeticiones')}</div>
+                        <div class="col-workout-weight" data-i18n="workouts.table.weight">${getT('workouts.table.weight', 'Peso (kg)')}</div>
+                        <div class="col-workout-rir" data-i18n="workouts.table.rir">${getT('workouts.table.rir', 'RIR')}</div>
+                        <div class="col-workout-rest" data-i18n="workouts.table.rest">${getT('workouts.table.rest', 'Descanso')}</div>
+                        <div class="col-workout-actions" data-i18n="workouts.table.actions">${getT('workouts.table.actions', 'Acciones')}</div>
+                    </div>
+                    <div class="routine-list" id="list-${dayId}"></div>
+                </div>
+            `;
+            daysContainer.appendChild(dayCard);
+        });
+
+        initAllSortables();
+    }
+
+    function activateDayTab(dayId) {
+        document.querySelectorAll('#routine-day-tabs .day-tab-btn').forEach(btn => {
+            if (btn.getAttribute('data-target') === dayId) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        document.querySelectorAll('#routine-days-container .day-tracker-card').forEach(card => {
+            if (card.id === `routine-card-${dayId}`) {
+                card.classList.add('active');
+            } else {
+                card.classList.remove('active');
+            }
+        });
+    }
+
+    function initAllSortables() {
+        if (typeof Sortable === 'undefined') return;
+        days.forEach(day => {
+            const listElement = document.getElementById(`list-${day}`);
+            if (listElement && !listElement.dataset.sortableInitialized) {
+                listElement.dataset.sortableInitialized = 'true';
+                new Sortable(listElement, {
+                    group: 'workouts-shared',
+                    animation: 150,
+                    handle: '.workout-drag-handle',
+                    ghostClass: 'sortable-ghost',
+                    onSort: () => {
+                        saveRoutine();
+                    }
+                });
+            }
+        });
+    }
+
+    buildWorkoutsWeeklyUI();
+
+    window.addEventListener('languageChanged', () => {
+        if (window.i18n) window.i18n.updatePage();
+    });
 
     // --- LÓGICA DEL SELECTOR DE EJERCICIOS (DESPLEGABLE CON BUSCADOR) ---
     const btnToggleAdd = document.getElementById('btn-toggle-add-exercise');
-    const selectorWrap = document.getElementById('exercise-selector-wrap');
     const searchInput = document.getElementById('exercise-search-input');
     const dropdown = document.getElementById('exercise-dropdown');
     const daySelect = document.getElementById('add-exercise-day-select');
+
+    if (daySelect) {
+        daySelect.addEventListener('change', () => {
+            activateDayTab(daySelect.value);
+        });
+    }
 
     if (btnToggleAdd && selectorWrap && searchInput && dropdown && daySelect) {
         btnToggleAdd.addEventListener('click', () => {
@@ -1082,8 +1200,21 @@ function getExerciseInfo(ex) {
                 opt.addEventListener('mousedown', (e) => {
                     e.preventDefault();
                     const selectedDay = daySelect.value;
-                    // Agregar el ejercicio al día seleccionado con nombre traducido y guardar
-                    addExerciseToRoutine(`${displayName} (${exerciseCatDisplay})`, selectedDay, true);
+
+                    // Agregar el ejercicio con su grupo muscular y valores por defecto a la tabla
+                    addExerciseToRoutine({
+                        name: displayName,
+                        muscle: exerciseCatDisplay,
+                        sets: 3,
+                        reps: '10-12',
+                        weight: '',
+                        rir: '2',
+                        rest: '90s'
+                    }, selectedDay, true);
+
+                    // Activar la pestaña del día seleccionado para visualizar la adición inmediatamente
+                    activateDayTab(selectedDay);
+
                     searchInput.value = '';
                     dropdown.classList.remove('visible');
                 });
@@ -1094,6 +1225,7 @@ function getExerciseInfo(ex) {
     }
 
     async function loadRoutine() {
+        buildWorkoutsWeeklyUI();
         const uid = getActiveUid();
         const localKey = 'gym_routines_' + (uid || 'guest');
 
@@ -1158,8 +1290,8 @@ function getExerciseInfo(ex) {
             const listElement = document.getElementById(`list-${day}`);
             if (listElement) listElement.innerHTML = '';
             if (routineData[day] && Array.isArray(routineData[day])) {
-                routineData[day].forEach(exerciseName => {
-                    addExerciseToRoutine(exerciseName, day, false);
+                routineData[day].forEach(exerciseItem => {
+                    addExerciseToRoutine(exerciseItem, day, false);
                 });
             }
         });
@@ -1170,75 +1302,118 @@ function getExerciseInfo(ex) {
         const routineData = {};
         days.forEach(day => {
             const listElement = document.getElementById(`list-${day}`);
-            if (listElement) {
-                const items = listElement.querySelectorAll('.routine-item span');
-                routineData[day] = Array.from(items).map(span => span.textContent);
-            }
+            if (!listElement) return;
+
+            const exercises = [];
+            listElement.querySelectorAll('.workout-row').forEach(row => {
+                exercises.push({
+                    name: row.querySelector('.workout-name-text')?.textContent || '',
+                    muscle: row.querySelector('.workout-muscle-badge')?.textContent || '',
+                    sets: row.querySelector('.workout-sets')?.value || '',
+                    reps: row.querySelector('.workout-reps')?.value || '',
+                    weight: row.querySelector('.workout-weight')?.value || '',
+                    rir: row.querySelector('.workout-rir')?.value || '',
+                    rest: row.querySelector('.workout-rest')?.value || ''
+                });
+            });
+            routineData[day] = exercises;
         });
 
         const localKey = 'gym_routines_' + (uid || 'guest');
         localStorage.setItem(localKey, JSON.stringify(routineData));
         localStorage.setItem('gym_routines_guest', JSON.stringify(routineData));
 
-        if (uid && window.db) {
-            db.collection('users').doc(uid).collection('routines').doc('data').set(routineData)
-                .catch(err => console.warn("Firestore routine save error:", err));
-        }
-    }
-
-    // Inicializar SortableJS
-    if (typeof Sortable !== 'undefined') {
-        days.forEach(day => {
-            const listElement = document.getElementById(`list-${day}`);
-            if (listElement) {
-                new Sortable(listElement, {
-                    group: 'shared',
-                    animation: 150,
-                    ghostClass: 'sortable-ghost',
-                    onSort: () => {
-                        saveRoutine();
-                    }
-                });
+        if (routineSaveTimeout) clearTimeout(routineSaveTimeout);
+        routineSaveTimeout = setTimeout(() => {
+            if (uid && window.db) {
+                db.collection('users').doc(uid).collection('routines').doc('data').set(routineData)
+                    .catch(err => console.warn("Firestore routine save error:", err));
             }
-        });
+        }, 500);
     }
 
-    // Lógica para añadir ejercicios usando botones
-    const addButtons = document.querySelectorAll('.btn-add');
-    addButtons.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const exerciseName = e.target.getAttribute('data-name');
-            const selectElement = e.target.parentElement.querySelector('.day-select');
-            const selectedDay = selectElement.value;
-
-            addExerciseToRoutine(exerciseName, selectedDay, true);
-        });
-    });
-
-    function addExerciseToRoutine(name, day, save = true) {
+    function addExerciseToRoutine(data, day, save = true) {
+        buildWorkoutsWeeklyUI();
         const listElement = document.getElementById(`list-${day}`);
         if (!listElement) return;
 
-        const item = document.createElement('div');
-        item.className = 'routine-item';
-
-        const textSpan = document.createElement('span');
-        textSpan.textContent = name;
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.type = 'button';
-        deleteBtn.className = 'btn-delete';
-        deleteBtn.innerHTML = '×';
-        deleteBtn.title = 'Eliminar';
-        deleteBtn.onclick = () => {
-            item.remove();
-            saveRoutine();
+        // Normalizar estructura de datos (compatibilidad con strings viejos u objetos nuevos)
+        let exerciseObj = {
+            name: '',
+            muscle: '',
+            sets: 3,
+            reps: '10-12',
+            weight: '',
+            rir: '2',
+            rest: '90s'
         };
 
-        item.appendChild(textSpan);
-        item.appendChild(deleteBtn);
+        if (typeof data === 'string') {
+            const match = data.match(/^(.*?)(?:\s*\((.*?)\))?$/);
+            if (match) {
+                exerciseObj.name = match[1].trim();
+                exerciseObj.muscle = match[2] ? match[2].trim() : '';
+            } else {
+                exerciseObj.name = data;
+            }
+        } else if (typeof data === 'object' && data !== null) {
+            exerciseObj = Object.assign(exerciseObj, data);
+        }
 
-        listElement.appendChild(item);
+        const getT = (key, fallback) => (window.i18n ? window.i18n.t(key, fallback) : fallback);
+        const delTitle = getT('workouts.btn.delete', 'Eliminar');
+
+        const row = document.createElement('div');
+        row.className = 'workout-row';
+
+        row.innerHTML = `
+            <div class="workout-name-cell">
+                <span class="workout-drag-handle" title="Arrastrar para reordenar">⋮⋮</span>
+                <span class="workout-name-text">${exerciseObj.name || ''}</span>
+            </div>
+            <div class="workout-muscle-cell">
+                <span class="workout-muscle-badge">${exerciseObj.muscle || '-'}</span>
+            </div>
+            <div>
+                <input type="number" class="workout-input workout-sets" min="1" max="99" placeholder="3" value="${exerciseObj.sets !== undefined ? exerciseObj.sets : 3}" title="Series">
+            </div>
+            <div>
+                <input type="text" class="workout-input workout-reps" placeholder="10-12" value="${exerciseObj.reps || '10-12'}" title="Repeticiones">
+            </div>
+            <div>
+                <input type="number" step="0.5" class="workout-input workout-weight" min="0" placeholder="kg" value="${exerciseObj.weight !== undefined ? exerciseObj.weight : ''}" title="Peso en kg">
+            </div>
+            <div>
+                <input type="text" class="workout-input workout-rir" placeholder="2" value="${exerciseObj.rir !== undefined ? exerciseObj.rir : '2'}" title="RIR (Repeticiones en reserva)">
+            </div>
+            <div>
+                <input type="text" class="workout-input workout-rest" placeholder="90s" value="${exerciseObj.rest || '90s'}" title="Tiempo de descanso">
+            </div>
+            <div>
+                <button type="button" class="btn-del-workout" title="${delTitle}">🗑️</button>
+            </div>
+        `;
+
+        // Eventos para auto-guardar al editar cualquier celda
+        row.querySelectorAll('.workout-input').forEach(input => {
+            input.addEventListener('input', () => {
+                saveRoutine();
+            });
+            input.addEventListener('change', () => {
+                saveRoutine();
+            });
+        });
+
+        // Evento para eliminar fila
+        row.querySelector('.btn-del-workout').addEventListener('click', () => {
+            row.style.opacity = '0';
+            setTimeout(() => {
+                row.remove();
+                saveRoutine();
+            }, 180);
+        });
+
+        listElement.appendChild(row);
 
         if (save) {
             saveRoutine();

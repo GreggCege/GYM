@@ -92,6 +92,15 @@
             'workouts.max_prompt': 'Ingresa tu peso máximo alcanzado (kg) para',
             'workouts.history_title': 'Historial de Pesos Máximos -',
             'workouts.no_history': 'Aún no hay registros de peso máximo para este ejercicio.',
+            'workouts.table.exercise': 'Ejercicio',
+            'workouts.table.muscle': 'Grupo Muscular',
+            'workouts.table.sets': 'Series',
+            'workouts.table.reps': 'Repeticiones',
+            'workouts.table.weight': 'Peso (kg)',
+            'workouts.table.rir': 'RIR',
+            'workouts.table.rest': 'Descanso',
+            'workouts.table.actions': 'Acciones',
+            'workouts.table.empty': 'No has agregado ejercicios para este día.',
 
             // Días de la semana
             'day.lunes': 'Lunes',
@@ -217,6 +226,15 @@
             'workouts.max_prompt': 'Enter your maximum achieved weight (kg) for',
             'workouts.history_title': 'Max Weight History -',
             'workouts.no_history': 'No max weight records for this exercise yet.',
+            'workouts.table.exercise': 'Exercise',
+            'workouts.table.muscle': 'Muscle Group',
+            'workouts.table.sets': 'Sets',
+            'workouts.table.reps': 'Reps',
+            'workouts.table.weight': 'Weight (kg)',
+            'workouts.table.rir': 'RIR',
+            'workouts.table.rest': 'Rest',
+            'workouts.table.actions': 'Actions',
+            'workouts.table.empty': 'No exercises added for this day yet.',
 
             // Days of the week
             'day.lunes': 'Monday',

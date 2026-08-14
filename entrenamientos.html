@@ -19,7 +19,7 @@
             <a href="index.html" class="menu-item" style="padding: 0.8rem 1.5rem; font-size: 0.9rem;" data-i18n="nav.back_menu">🔙 Volver al Menú Principal</a>
         </div>
 
-        <main class="content-split">
+        <main class="content-workouts">
             <!-- Sección de Ejercicios -->
             <section class="card section-ejercicios" id="ejercicios">
                 <h2 data-i18n="workouts.sec.exercises">Ejercicios</h2>
@@ -51,41 +51,12 @@
                 <div class="exercise-list" id="exercise-list"></div>
             </section>
 
-            <!-- Sección de Mi Rutina -->
+            <!-- Sección de Mi Rutina con Tablas Modernas por Día -->
             <section class="card section-rutina" id="mi-rutina">
                 <h2 data-i18n="workouts.sec.routine">Mi Rutina</h2>
                 <p style="margin-bottom: 1.5rem;" data-i18n="workouts.sec.routine_desc">Puedes arrastrar para acomodarlos o eliminarlos.</p>
-                <div class="days-grid">
-                    <div class="day-column">
-                        <h3 data-i18n="day.lunes">Lunes</h3>
-                        <div class="routine-list" id="list-lunes"></div>
-                    </div>
-                    <div class="day-column">
-                        <h3 data-i18n="day.martes">Martes</h3>
-                        <div class="routine-list" id="list-martes"></div>
-                    </div>
-                    <div class="day-column">
-                        <h3 data-i18n="day.miercoles">Miércoles</h3>
-                        <div class="routine-list" id="list-miercoles"></div>
-                    </div>
-                    <div class="day-column">
-                        <h3 data-i18n="day.jueves">Jueves</h3>
-                        <div class="routine-list" id="list-jueves"></div>
-                    </div>
-                    <div class="day-column">
-                        <h3 data-i18n="day.viernes">Viernes</h3>
-                        <div class="routine-list" id="list-viernes"></div>
-                    </div>
-                    <div class="day-column">
-                        <h3 data-i18n="day.sabado">Sábado</h3>
-                        <div class="routine-list" id="list-sabado"></div>
-                    </div>
-                    <div class="day-column day-domingo">
-                        <h3 data-i18n="day.domingo">Domingo</h3>
-                        <div class="rest-recommendation" data-i18n="workouts.sunday_rest">Recomendación: Día de descanso activo o total. 🛌</div>
-                        <div class="routine-list" id="list-domingo"></div>
-                    </div>
-                </div>
+                <div class="day-tabs" id="routine-day-tabs"></div>
+                <div class="days-container" id="routine-days-container"></div>
             </section>
         </main>
     </div>
